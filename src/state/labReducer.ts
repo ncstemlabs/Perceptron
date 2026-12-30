@@ -1,5 +1,13 @@
-import { ARCHITECTURE_LIMITS, DEFAULT_HIDDEN_LAYERS, type NetworkArchitecture } from '../engine';
-import { NOISE_LIMITS, SAMPLE_LIMITS, getDatasetInfo, type DatasetId } from '../datasets';
+import {
+  ARCHITECTURE_LIMITS,
+  DEFAULT_ACTIVATION,
+  DEFAULT_HIDDEN_LAYERS,
+  isActivationName,
+  type ActivationName,
+  type NetworkArchitecture,
+} from '../engine';
+import { DATASETS, NOISE_LIMITS, SAMPLE_LIMITS, getDatasetInfo, type DatasetId } from '../datasets';
+import { nextSeed } from './seeds';
 
 /** Log-spaced learning-rate presets, from cautious to aggressive. */
 export const LEARNING_RATE_OPTIONS = [
@@ -7,7 +15,27 @@ export const LEARNING_RATE_OPTIONS = [
 ] as const;
 
 export const DEFAULT_LEARNING_RATE_INDEX = 6;
+
+/** Mini-batch sizes offered in the Laboratory, from single-sample SGD to full batches. */
+export const BATCH_SIZE_OPTIONS = [1, 4, 8, 16, 32, 64] as const;
+export const DEFAULT_BATCH_SIZE_INDEX = 3;
+
+/** Epoch budget for one training run. */
+export const EPOCH_LIMITS = { min: 10, max: 1000, step: 10, default: 200 } as const;
+
 export const DEFAULT_SEED = 4821;
+
+/** A complete Laboratory configuration, used by the Experiments presets. */
+export interface LabPreset {
+  datasetId: DatasetId;
+  samples: number;
+  noise?: number;
+  architecture: NetworkArchitecture;
+  activation: ActivationName;
+  learningRateIndex: number;
+  batchSizeIndex: number;
+  epochs: number;
+}
 
 export interface LabState {
   datasetId: DatasetId;
@@ -16,6 +44,9 @@ export interface LabState {
   seed: number;
   architecture: NetworkArchitecture;
   learningRateIndex: number;
+  batchSizeIndex: number;
+  epochs: number;
+  activation: ActivationName;
 }
 
 export type LabAction =
@@ -26,7 +57,11 @@ export type LabAction =
   | { type: 'addHiddenLayer' }
   | { type: 'removeHiddenLayer'; index: number }
   | { type: 'setHiddenNeurons'; index: number; neurons: number }
-  | { type: 'setLearningRateIndex'; index: number };
+  | { type: 'setLearningRateIndex'; index: number }
+  | { type: 'setBatchSizeIndex'; index: number }
+  | { type: 'setEpochs'; epochs: number }
+  | { type: 'setActivation'; activation: ActivationName }
+  | { type: 'applyPreset'; preset: LabPreset };
 
 export function createInitialLabState(): LabState {
   return {
@@ -40,6 +75,9 @@ export function createInitialLabState(): LabState {
       outputSize: 1,
     },
     learningRateIndex: DEFAULT_LEARNING_RATE_INDEX,
+    batchSizeIndex: DEFAULT_BATCH_SIZE_INDEX,
+    epochs: EPOCH_LIMITS.default,
+    activation: DEFAULT_ACTIVATION,
   };
 }
 
@@ -65,10 +103,13 @@ function snapNoise(value: number): number {
   return Number(clamp(snapped, min, max).toFixed(2));
 }
 
-/** Deterministic seed advance that always lands on a new 4-digit seed. */
-function nextSeed(previous: number): number {
-  const candidate = 1000 + ((previous * 7919 + 104729) % 9000);
-  return candidate === previous ? 1000 + ((candidate - 1000 + 1) % 9000) : candidate;
+function snapEpochs(value: number): number {
+  const { min, max, step } = EPOCH_LIMITS;
+  if (!Number.isFinite(value)) {
+    return EPOCH_LIMITS.default;
+  }
+  const snapped = Math.round((value - min) / step) * step + min;
+  return clamp(snapped, min, max);
 }
 
 export function labReducer(state: LabState, action: LabAction): LabState {
@@ -153,7 +194,64 @@ export function labReducer(state: LabState, action: LabAction): LabState {
       return index === state.learningRateIndex ? state : { ...state, learningRateIndex: index };
     }
 
+    case 'setBatchSizeIndex': {
+      const index = clamp(Math.round(action.index), 0, BATCH_SIZE_OPTIONS.length - 1);
+      return index === state.batchSizeIndex ? state : { ...state, batchSizeIndex: index };
+    }
+
+    case 'setEpochs': {
+      const epochs = snapEpochs(action.epochs);
+      return epochs === state.epochs ? state : { ...state, epochs };
+    }
+
+    case 'setActivation': {
+      if (!isActivationName(action.activation) || action.activation === state.activation) {
+        return state;
+      }
+      return { ...state, activation: action.activation };
+    }
+
+    case 'applyPreset': {
+      return applyPreset(state, action.preset);
+    }
+
     default:
       return state;
   }
+}
+
+function applyPreset(state: LabState, preset: LabPreset): LabState {
+  if (!DATASETS.some((dataset) => dataset.id === preset.datasetId)) {
+    return state;
+  }
+  if (!isActivationName(preset.activation)) {
+    return state;
+  }
+  const { min: minLayers, max: maxLayers } = ARCHITECTURE_LIMITS.hiddenLayers;
+  const { min: minNeurons, max: maxNeurons } = ARCHITECTURE_LIMITS.neuronsPerLayer;
+  const hiddenLayers = preset.architecture.hiddenLayers
+    .slice(0, maxLayers)
+    .map((units) => clamp(Math.round(units), minNeurons, maxNeurons));
+  if (hiddenLayers.length < minLayers) {
+    return state;
+  }
+  return {
+    ...state,
+    datasetId: preset.datasetId,
+    samples: snapSamples(preset.samples),
+    noise: snapNoise(preset.noise ?? getDatasetInfo(preset.datasetId).defaultNoise),
+    architecture: { inputSize: 2, hiddenLayers, outputSize: 1 },
+    activation: preset.activation,
+    learningRateIndex: clamp(
+      Math.round(preset.learningRateIndex),
+      0,
+      LEARNING_RATE_OPTIONS.length - 1,
+    ),
+    batchSizeIndex: clamp(
+      Math.round(preset.batchSizeIndex),
+      0,
+      BATCH_SIZE_OPTIONS.length - 1,
+    ),
+    epochs: snapEpochs(preset.epochs),
+  };
 }

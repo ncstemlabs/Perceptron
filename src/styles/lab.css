@@ -1,38 +1,61 @@
-/* Laboratory page: capability strip and workspace grid */
+/* Laboratory page: section jump bar and workspace grid */
 
-.status-strip {
+.lab-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 26px;
+  gap: 4px;
   width: fit-content;
   max-width: 100%;
   margin-top: 22px;
-  padding: 11px 16px;
+  padding: 5px;
   border: 1px solid var(--border);
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--panel) 72%, transparent);
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--panel) 78%, transparent);
 }
 
-.status-strip li {
+.lab-nav-item {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-2);
   font-size: 12.5px;
-  color: var(--text-2);
   white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 
-.status-key {
-  color: var(--text-2);
-}
-
-.status-val {
+.lab-nav-item:hover {
+  background: var(--panel-soft);
+  border-color: var(--border);
   color: var(--text);
-  font-weight: 550;
 }
 
-.status-val--pending {
-  color: var(--amber);
+.lab-nav-num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--text-3);
+}
+
+.lab-nav-label {
+  font-weight: 540;
+}
+
+.lab-nav-val {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-panel {
+  scroll-margin-top: 88px;
 }
 
 .lab-grid {
@@ -59,6 +82,22 @@
   grid-column: span 7;
 }
 
+/* On desktop the jump bar stays within reach under the sticky header. */
+@media (min-width: 901px) {
+  .lab-nav {
+    position: sticky;
+    top: 76px;
+    z-index: 30;
+    background: color-mix(in srgb, var(--bg) 84%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+  }
+
+  .lab-panel {
+    scroll-margin-top: 140px;
+  }
+}
+
 @media (max-width: 980px) {
   .dataset-panel,
   .network-panel,
@@ -68,20 +107,51 @@
   }
 }
 
+@media (max-width: 900px) {
+  .lab-panel {
+    scroll-margin-top: 124px;
+  }
+}
+
 @media (max-width: 640px) {
   .lab-grid {
     gap: 16px;
-    margin-top: 18px;
+    margin-top: 16px;
   }
 
-  .status-strip {
+  .lab-nav {
     width: 100%;
     margin-top: 16px;
-    padding: 10px 13px;
-    gap: 8px 18px;
+    padding: 4px;
+    gap: 2px;
   }
 
-  .status-strip li {
+  .lab-nav-item {
+    flex: 1 1 auto;
+    justify-content: center;
+    height: 32px;
+    padding: 0 9px;
+    gap: 6px;
     font-size: 12px;
+  }
+
+  .lab-nav-num {
+    display: none;
+  }
+
+  .lab-nav-val {
+    font-size: 10.5px;
+  }
+}
+
+@media (max-width: 360px) {
+  .lab-nav-item {
+    padding: 0 7px;
+    gap: 5px;
+    font-size: 11.5px;
+  }
+
+  .lab-nav-val {
+    font-size: 10px;
   }
 }

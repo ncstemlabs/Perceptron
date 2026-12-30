@@ -21,11 +21,15 @@ export function NetworkPanel() {
   const breakdown = layerParameterCounts(architecture);
 
   return (
-    <section className="panel network-panel" aria-labelledby="network-title">
+    <section
+      id="network"
+      className="panel network-panel lab-panel"
+      aria-labelledby="network-title"
+    >
       <header className="panel-head">
         <div className="panel-heading">
           <p className="eyebrow">02 · Architecture</p>
-          <h2 id="network-title" className="panel-title">
+          <h2 id="network-title" tabIndex={-1} className="panel-title">
             Network architecture
           </h2>
         </div>

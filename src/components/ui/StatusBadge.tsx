@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-export type BadgeTone = 'ready' | 'pending' | 'idle' | 'planned';
+export type BadgeTone = 'ready' | 'pending' | 'idle' | 'planned' | 'active';
 
 export function StatusBadge({ tone, children }: { tone: BadgeTone; children: ReactNode }) {
   return (

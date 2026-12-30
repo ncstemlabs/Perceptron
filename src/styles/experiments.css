@@ -67,6 +67,11 @@
   color: var(--text);
 }
 
+.experiment-load {
+  align-self: flex-start;
+  margin-top: 2px;
+}
+
 .cta-panel {
   flex-direction: row;
   align-items: center;

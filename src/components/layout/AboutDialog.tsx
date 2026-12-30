@@ -55,14 +55,13 @@ export function AboutDialog({ open, onClose }: AboutDialogProps) {
           <Icon name="close" size={18} />
         </button>
 
-        <p className="eyebrow">About · Phase 1</p>
+        <p className="eyebrow">About · Phase 2</p>
         <h2 id="about-title" className="dialog-title">
           Perceptron
         </h2>
         <p className="dialog-lead">
-          An interactive machine learning laboratory that runs entirely in your browser. Build a
-          neural network, choose a dataset, and — as the engine comes online — train it and watch
-          it learn.
+          An interactive machine learning laboratory that runs entirely in your browser. Choose a
+          dataset, build a neural network, train it with real backpropagation, and watch it learn.
         </p>
 
         <section className="dialog-section" aria-label="Build status">
@@ -93,14 +92,15 @@ export function AboutDialog({ open, onClose }: AboutDialogProps) {
               </div>
             </li>
             <li>
-              <span className="dialog-mark dialog-mark--pending" aria-hidden="true">
-                <Icon name="clock" size={13} />
+              <span className="dialog-mark dialog-mark--ready" aria-hidden="true">
+                <Icon name="check" size={13} strokeWidth={2.2} />
               </span>
               <div>
-                <strong>Training engine — Phase 2</strong>
+                <strong>Training engine — available</strong>
                 <span>
-                  Forward pass, backpropagation, the optimiser, and live loss and accuracy
-                  metrics arrive with the engine. Nothing is simulated until then.
+                  Forward pass, numerically stable binary cross-entropy, backpropagation, and
+                  mini-batch gradient descent run locally. Loss and accuracy are measured on a
+                  held-out test split at every epoch.
                 </span>
               </div>
             </li>
@@ -108,8 +108,11 @@ export function AboutDialog({ open, onClose }: AboutDialogProps) {
         </section>
 
         <p className="dialog-note">
-          Datasets are deterministic for a given seed, sample count, and noise level. Every
-          calculation happens on this device; the app sends no data anywhere.
+          Datasets are deterministic for a given seed, sample count, and noise level. Weights are
+          deterministic for a given initialisation seed, so Reset restores the exact starting
+          model and Restart draws a new seed. Changing the dataset, sample count, noise, seed,
+          hidden layers, or activation resets the model. Every calculation happens on this
+          device; the app sends no data anywhere.
         </p>
       </div>
     </dialog>

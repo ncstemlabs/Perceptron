@@ -268,6 +268,21 @@
   line-height: 1.55;
 }
 
+.inline-note--ready {
+  border-color: color-mix(in srgb, var(--mint) 22%, var(--border));
+  background: color-mix(in srgb, var(--mint) 5%, var(--panel-soft));
+}
+
+.inline-note--ready .inline-note-icon {
+  background: var(--mint-soft);
+  color: var(--mint);
+}
+
+.learn-section p .formula-math {
+  font-size: 13.5px;
+  white-space: normal;
+}
+
 @media (max-width: 1060px) {
   .learn-layout {
     grid-template-columns: minmax(0, 1fr);

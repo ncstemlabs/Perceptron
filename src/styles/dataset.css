@@ -98,7 +98,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 6px 12px;
   padding: 11px 14px;
   border-bottom: 1px solid var(--border);
 }
@@ -159,6 +160,18 @@
 
 .scatter-gridline--zero {
   stroke: var(--plot-zero);
+}
+
+.boundary-layer {
+  pointer-events: none;
+}
+
+.boundary-cell--0 {
+  fill: var(--cyan);
+}
+
+.boundary-cell--1 {
+  fill: var(--violet);
 }
 
 .scatter-points {

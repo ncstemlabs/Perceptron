@@ -48,8 +48,8 @@ export function LearnPage() {
         <p className="eyebrow">Learn</p>
         <h1 className="page-title">The ideas behind the Laboratory.</h1>
         <p className="page-lead">
-          Short notes on the concepts you meet in the workspace. The formulas match the
-          architecture you build today; training and metrics are marked as Phase 2.
+          Short notes on the concepts you meet in the workspace. The formulas match the engine
+          that trains your network in the Laboratory.
         </p>
       </header>
 
@@ -117,6 +117,12 @@ export function LearnPage() {
                 </li>
               ))}
             </ul>
+            <p>
+              Before training starts, the points are split into a training set and a test set. The
+              split is stratified: each class gives the same fraction of its points to the test
+              set, so both sets represent both classes. The test points are never used to update
+              weights.
+            </p>
           </section>
 
           <section
@@ -143,16 +149,18 @@ export function LearnPage() {
               </div>
               <div className="formula-row">
                 <span className="formula-math">
-                  a = σ(z) = 1 / (1 + e<sup>−z</sup>)
+                  a = f(z)
                 </span>
               </div>
             </div>
             <p>
+              Hidden layers choose one of three activations: ReLU (max(0, z)), Tanh, or Sigmoid.
               The input layer holds the two coordinates (x₁, x₂). Hidden layers transform them.
-              The single output neuron returns a value between 0 and 1: the estimated probability
-              that the point belongs to class 1. A common choice for that last step is the sigmoid
-              function σ shown above. Every layer is fully connected, so each neuron receives a
-              connection from every neuron in the layer before it.
+              The single output neuron always uses the sigmoid function{' '}
+              <span className="formula-math">σ(z) = 1 / (1 + e<sup>−z</sup>)</span>, so its value
+              between 0 and 1 is read as the estimated probability that the point belongs to class
+              1. Every layer is fully connected, so each neuron receives a connection from every
+              neuron in the layer before it.
             </p>
           </section>
 
@@ -202,7 +210,9 @@ export function LearnPage() {
             </div>
             <p>
               Add a layer or change the neuron count in the Laboratory and this number updates
-              immediately.
+              immediately. Weights start from seeded random values — He normal initialisation for
+              ReLU layers, Xavier normal initialisation for Tanh and Sigmoid layers — and every
+              bias starts at zero. Restart draws new random weights from a new seed.
             </p>
           </section>
 
@@ -211,7 +221,7 @@ export function LearnPage() {
             className="panel learn-section"
             aria-labelledby="learn-training-heading"
           >
-            <p className="eyebrow">05 · Phase 2</p>
+            <p className="eyebrow">05</p>
             <h2 id="learn-training-heading" tabIndex={-1} className="learn-title">
               {SECTION_TITLES.training}
             </h2>
@@ -237,7 +247,7 @@ export function LearnPage() {
                 <div>
                   <strong>Loss</strong>
                   <p>
-                    A loss function compares predictions with the true labels and returns one
+                    Binary cross-entropy compares predictions with the true labels and returns one
                     number: lower is better.
                   </p>
                 </div>
@@ -267,18 +277,39 @@ export function LearnPage() {
                 </div>
               </li>
             </ol>
+            <div className="formula">
+              <div className="formula-row">
+                <span className="formula-note">Binary cross-entropy</span>
+                <span className="formula-math">
+                  L = −[y log p + (1 − y) log(1 − p)]
+                </span>
+              </div>
+              <div className="formula-row">
+                <span className="formula-note">Gradient descent</span>
+                <span className="formula-math">w ← w − η · ∂L/∂w</span>
+              </div>
+            </div>
             <p>
-              One pass over the whole dataset is an epoch. A learning rate that is too small makes
-              training slow; one that is too large can make the loss jump around or diverge.
+              Perceptron uses mini-batch gradient descent. Each epoch shuffles the training points
+              and splits them into batches. For every batch, backpropagation sums the gradients of
+              its samples, the batch mean gives the step direction, and every weight and bias
+              moves once. One pass over the whole training set is an epoch.
             </p>
-            <div className="inline-note" role="note">
+            <p>
+              A learning rate that is too small makes training slow; one that is too large can
+              make the loss jump around or diverge. The sigmoid activation has small gradients
+              when its inputs are far from zero, so a sigmoid hidden layer often needs a higher
+              learning rate or more epochs than ReLU or Tanh.
+            </p>
+            <div className="inline-note inline-note--ready" role="note">
               <span className="inline-note-icon" aria-hidden="true">
-                <Icon name="clock" size={15} />
+                <Icon name="activity" size={15} />
               </span>
               <p>
-                <strong>The training engine is not connected yet.</strong> The Laboratory currently
-                generates datasets and builds architectures. These steps, the epoch counter, and
-                live metrics arrive in Phase 2.
+                <strong>The training engine runs in your browser.</strong> Forward pass,
+                backpropagation, and every parameter update use the real numbers shown in the
+                Laboratory. The decision-boundary shading in the data plot is computed from the
+                current model after each epoch.
               </p>
             </div>
           </section>
@@ -288,14 +319,15 @@ export function LearnPage() {
             className="panel learn-section"
             aria-labelledby="learn-generalisation-heading"
           >
-            <p className="eyebrow">06 · Phase 2</p>
+            <p className="eyebrow">06</p>
             <h2 id="learn-generalisation-heading" tabIndex={-1} className="learn-title">
               {SECTION_TITLES.generalisation}
             </h2>
             <p>
-              Once the engine is online, Perceptron will report two sets of metrics: training
-              metrics on the examples used for learning, and test metrics on examples the network
-              has never seen.
+              Perceptron reports two sets of metrics: training metrics on the examples used for
+              learning, and test metrics on examples the network has never seen. The test split is
+              one fifth of the generated points. A prediction counts as correct when the output
+              probability is at least 0.5 for class 1, or below 0.5 for class 0.
             </p>
             <p>
               When training accuracy is high but test accuracy is much lower, the network has
@@ -304,9 +336,10 @@ export function LearnPage() {
               capacity, or it has not trained long enough.
             </p>
             <p>
-              The noise control in the Laboratory is a direct way to explore this once training is
-              available. More noise makes the true boundary harder to see, which tends to widen
-              the gap between training and test performance.
+              The noise control in the Laboratory is a direct way to explore this. More noise
+              makes the true boundary harder to see, which tends to widen the gap between training
+              and test performance. Try the Spiral study in Experiments to watch that gap open as
+              training continues.
             </p>
           </section>
         </article>

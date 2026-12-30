@@ -3,7 +3,6 @@ import {
   DATASETS,
   NOISE_LIMITS,
   SAMPLE_LIMITS,
-  countByClass,
   generateDataset,
   getDatasetInfo,
 } from '../../datasets';
@@ -13,6 +12,7 @@ import { StatusBadge } from '../ui/StatusBadge';
 import { fillStyle } from '../ui/fillStyle';
 import { DatasetGlyph } from './DatasetGlyph';
 import { DatasetPlot } from './DatasetPlot';
+import { PlotSummary } from './PlotSummary';
 
 const SAMPLE_SPAN = SAMPLE_LIMITS.max - SAMPLE_LIMITS.min;
 const NOISE_SPAN = NOISE_LIMITS.max - NOISE_LIMITS.min;
@@ -30,17 +30,19 @@ export function DatasetPanel() {
       }),
     [state.datasetId, state.samples, state.noise, state.seed],
   );
-  const counts = useMemo(() => countByClass(samples), [samples]);
-
   const samplesFill = ((state.samples - SAMPLE_LIMITS.min) / SAMPLE_SPAN) * 100;
   const noiseFill = ((state.noise - NOISE_LIMITS.min) / NOISE_SPAN) * 100;
 
   return (
-    <section className="panel dataset-panel" aria-labelledby="dataset-title">
+    <section
+      id="dataset"
+      className="panel dataset-panel lab-panel"
+      aria-labelledby="dataset-title"
+    >
       <header className="panel-head">
         <div className="panel-heading">
           <p className="eyebrow">01 · Data</p>
-          <h2 id="dataset-title" className="panel-title">
+          <h2 id="dataset-title" tabIndex={-1} className="panel-title">
             Dataset
           </h2>
         </div>
@@ -90,9 +92,7 @@ export function DatasetPanel() {
               Class 1
             </span>
           </div>
-          <span className="plot-count" aria-hidden="true">
-            {counts.zero} + {counts.one} pts
-          </span>
+          <PlotSummary samples={samples} />
         </div>
         <DatasetPlot
           samples={samples}

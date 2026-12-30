@@ -16,6 +16,7 @@ export type IconName =
   | 'check'
   | 'clock'
   | 'activity'
+  | 'alert'
   | 'arrowRight';
 
 const ICONS: Record<IconName, ReactNode> = {
@@ -74,6 +75,13 @@ const ICONS: Record<IconName, ReactNode> = {
     </>
   ),
   activity: <path d="M3 12h4.2l2.5-7 4.6 14 2.5-7H21" />,
+  alert: (
+    <>
+      <path d="M12 4.2 21 19.4H3L12 4.2Z" />
+      <path d="M12 10v4.2" />
+      <path d="M12 16.9h.01" strokeWidth="2.4" />
+    </>
+  ),
   arrowRight: <path d="M4.5 12h15M13.5 6l6 6-6 6" />,
 };
 

@@ -78,6 +78,41 @@
   fill: var(--plot-tick);
 }
 
+.loss-tick {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  fill: var(--plot-tick);
+}
+
+.loss-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.loss-line--train {
+  stroke: var(--blue);
+}
+
+.loss-line--test {
+  stroke: var(--violet);
+  stroke-dasharray: 5 4;
+}
+
+.loss-dot {
+  stroke: var(--plot-bg);
+  stroke-width: 1.5;
+}
+
+.loss-dot--train {
+  fill: var(--blue);
+}
+
+.loss-dot--test {
+  fill: var(--violet);
+}
+
 .loss-empty {
   position: absolute;
   inset: 0;
@@ -162,12 +197,17 @@
 
 .metric-value {
   font-family: var(--font-mono);
-  font-size: 24px;
+  font-size: 23px;
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.03em;
-  color: var(--text-3);
+  color: var(--text);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.metric-value.is-empty {
+  color: var(--text-3);
 }
 
 .model-status {
@@ -229,5 +269,22 @@
 
   .model-status {
     padding: 11px 13px;
+  }
+
+  .model-status-divider {
+    display: none;
+  }
+
+  /* The chart scales down with its 640-unit viewBox; larger tick text keeps it readable. */
+  .loss-tick {
+    font-size: 16px;
+  }
+
+  .loss-axis-label {
+    font-size: 15px;
+  }
+
+  .loss-axis-label--y {
+    display: none;
   }
 }
