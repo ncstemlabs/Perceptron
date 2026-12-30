@@ -13,7 +13,13 @@ import {
 } from 'react';
 import { generateDataset, type DatasetSample } from '../datasets';
 import { DEFAULT_TEST_FRACTION, splitTrainTest, type Network } from '../engine';
-import { createInitialLabState, labReducer, type LabAction, type LabState } from './labReducer';
+import {
+  createInitialLabState,
+  labReducer,
+  type LabAction,
+  type LabPreset,
+  type LabState,
+} from './labReducer';
 import {
   TrainingController,
   type TrainingSnapshot,
@@ -43,6 +49,12 @@ export interface PlotPoint {
 interface LabContextValue {
   state: LabState;
   dispatch: Dispatch<LabAction>;
+  /**
+   * Apply an experiment preset. With `{ start: true }`, training begins from
+   * fresh initial weights as soon as the controller adopts the new setup, so
+   * an experiment can go straight from the library to a real training run.
+   */
+  loadPreset: (preset: LabPreset, options?: { start?: boolean }) => void;
 }
 
 interface TrainingContextValue {
@@ -123,13 +135,6 @@ export function LabProvider({ children }: { children: ReactNode }) {
     setSnapshot(controller.getSnapshot());
   }, [controller]);
 
-  // Adopt configuration changes: data or architecture changes reset the model.
-  useEffect(() => {
-    if (controller.syncSetup(setup, split)) {
-      setSnapshot(controller.getSnapshot());
-    }
-  }, [controller, setup, split]);
-
   const kick = useCallback(() => {
     if (frameRef.current !== null || typeof requestAnimationFrame !== 'function') {
       return;
@@ -148,6 +153,31 @@ export function LabProvider({ children }: { children: ReactNode }) {
     };
     frameRef.current = requestAnimationFrame(step);
   }, [controller]);
+
+  const pendingStartRef = useRef(false);
+  const loadPreset = useCallback((preset: LabPreset, options?: { start?: boolean }) => {
+    pendingStartRef.current = options?.start === true;
+    dispatch({ type: 'applyPreset', preset });
+  }, []);
+
+  // Adopt configuration changes: data or architecture changes reset the model.
+  // An experiment that asked to start begins after the new setup is adopted.
+  useEffect(() => {
+    const changed = controller.syncSetup(setup, split);
+    if (pendingStartRef.current) {
+      pendingStartRef.current = false;
+      // Start from fresh initial weights even when the preset matches the
+      // current configuration, so an earlier run cannot leak into the study.
+      controller.reset();
+      controller.start();
+      setSnapshot(controller.getSnapshot());
+      kick();
+      return;
+    }
+    if (changed) {
+      setSnapshot(controller.getSnapshot());
+    }
+  }, [controller, setup, split, kick]);
 
   useEffect(
     () => () => {
@@ -218,7 +248,7 @@ export function LabProvider({ children }: { children: ReactNode }) {
     setHoverProbe(null);
   }, [points]);
 
-  const labValue = useMemo(() => ({ state, dispatch }), [state]);
+  const labValue = useMemo(() => ({ state, dispatch, loadPreset }), [state, loadPreset]);
   const trainingValue = useMemo<TrainingContextValue>(
     () => ({
       snapshot,

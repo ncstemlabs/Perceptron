@@ -282,6 +282,20 @@
   }
 }
 
+@media (max-width: 430px) {
+  .site-nav {
+    gap: 0;
+    padding: 3px;
+  }
+
+  .nav-link {
+    min-width: 0;
+    padding: 0 5px;
+    font-size: 12px;
+    letter-spacing: -0.01em;
+  }
+}
+
 @media (max-width: 380px) {
   .header-actions {
     gap: 6px;
@@ -289,5 +303,10 @@
 
   .brand-sub {
     font-size: 9.5px;
+  }
+
+  .nav-link {
+    padding: 0 3px;
+    font-size: 11.5px;
   }
 }

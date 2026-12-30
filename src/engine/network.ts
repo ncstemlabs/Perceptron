@@ -82,6 +82,11 @@ export function initialisationStdDev(
 /**
  * Build a network with seeded random weights and zero biases.
  * The same (architecture, activation, seed) always gives the same weights.
+ *
+ * `hiddenLayers` may be empty. Such a network has a single sigmoid output
+ * layer and is a linear classifier (logistic regression). The Laboratory
+ * requires at least one hidden layer; the comparison tool uses a linear
+ * model as a baseline for studies such as XOR.
  */
 export function createNetwork(
   architecture: NetworkArchitecture,
@@ -92,9 +97,6 @@ export function createNetwork(
     throw new RangeError(`Unknown activation: ${String(activation)}.`);
   }
   const sizes = layerSizes(architecture);
-  if (architecture.hiddenLayers.length < 1) {
-    throw new RangeError('A network needs at least one hidden layer.');
-  }
   for (const size of sizes) {
     if (!Number.isInteger(size) || size < 1) {
       throw new RangeError(`Layer sizes must be positive integers, received ${String(size)}.`);
@@ -108,6 +110,7 @@ export function createNetwork(
     const fanOut = sizes[index + 1];
     const isOutput = index === sizes.length - 2;
     const std = initialisationStdDev(isOutput ? 'sigmoid' : activation, fanIn, fanOut);
+    // A network without hidden layers only ever uses the sigmoid output.
     const weights: Matrix = Array.from({ length: fanOut }, () =>
       Array.from({ length: fanIn }, () => gaussian(rng) * std),
     );

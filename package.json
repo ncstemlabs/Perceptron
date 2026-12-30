@@ -1,7 +1,7 @@
 {
   "name": "perceptron",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "description": "Perceptron — a browser-based interactive machine learning laboratory.",
   "scripts": {

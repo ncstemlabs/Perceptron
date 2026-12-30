@@ -4,6 +4,7 @@ import { Footer } from './components/layout/Footer';
 import { Header } from './components/layout/Header';
 import { NAV_ITEMS, useHashRoute } from './hooks/useHashRoute';
 import { useTheme } from './hooks/useTheme';
+import { ComparePage } from './pages/ComparePage';
 import { ExperimentsPage } from './pages/ExperimentsPage';
 import { LaboratoryPage } from './pages/LaboratoryPage';
 import { LearnPage } from './pages/LearnPage';
@@ -37,6 +38,7 @@ export default function App() {
         <main id="main" className="app-main" ref={mainRef} tabIndex={-1}>
           {route === 'laboratory' && <LaboratoryPage />}
           {route === 'experiments' && <ExperimentsPage />}
+          {route === 'compare' && <ComparePage />}
           {route === 'learn' && <LearnPage />}
         </main>
 

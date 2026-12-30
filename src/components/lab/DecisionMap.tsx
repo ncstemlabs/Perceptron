@@ -12,18 +12,14 @@ import { classFromProbability, predictProbability } from '../../engine';
 import { useThemeVersion } from '../../hooks/useThemeVersion';
 import { usePlot, useProbe, useTraining, type PlotPoint } from '../../state/labState';
 import { useVisualEpoch } from '../../state/useVisualEpoch';
-import { parseCssColor } from '../../visualization/colors';
 import {
   DECISION_GRID_RESOLUTION,
   FEATURE_EXTENT,
   computeDecisionField,
   extractBoundarySegments,
 } from '../../visualization/decisionField';
-import {
-  DEFAULT_HEATMAP_PALETTE,
-  paintDecisionHeatmap,
-  type HeatmapPalette,
-} from '../../visualization/heatmap';
+import { paintDecisionHeatmap } from '../../visualization/heatmap';
+import { readHeatmapPalette } from '../../visualization/palette';
 import { inspectSample } from '../../visualization/networkView';
 import { formatSigned } from './format';
 import { PlotSummary } from './PlotSummary';
@@ -56,19 +52,6 @@ function toY(value: number): number {
 
 function tickLabel(value: number): string {
   return value === -1 ? '−1' : String(value);
-}
-
-function readPalette(element: HTMLElement | null): HeatmapPalette {
-  const fallback = DEFAULT_HEATMAP_PALETTE;
-  if (!element) return fallback;
-  const styles = getComputedStyle(element);
-  return {
-    background: parseCssColor(styles.getPropertyValue('--plot-bg')) ?? fallback.background,
-    class0: parseCssColor(styles.getPropertyValue('--cyan')) ?? fallback.class0,
-    class1: parseCssColor(styles.getPropertyValue('--violet')) ?? fallback.class1,
-    minAlpha: fallback.minAlpha,
-    maxAlpha: fallback.maxAlpha,
-  };
 }
 
 interface TipPosition {
@@ -198,7 +181,7 @@ export function DecisionMap({ datasetName, animationKey }: DecisionMapProps) {
     if (!canvas) return;
     const context = canvas.getContext('2d');
     if (!context) return;
-    const palette = readPalette(stageRef.current);
+    const palette = readHeatmapPalette(stageRef.current);
     const pixels = paintDecisionHeatmap(field, palette);
     const image = context.createImageData(field.size, field.size);
     image.data.set(pixels);

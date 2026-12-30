@@ -2,7 +2,7 @@
 
 .learn-layout {
   display: grid;
-  grid-template-columns: 230px minmax(0, 880px);
+  grid-template-columns: 250px minmax(0, 880px);
   gap: 36px;
   align-items: start;
   justify-content: center;
@@ -283,6 +283,111 @@
   white-space: normal;
 }
 
+/* Symbol glossary under each formula */
+
+.learn-vars-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.learn-vars-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.learn-section .learn-vars-label {
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--text-3);
+}
+
+.learn-vars {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  border-top: 1px solid var(--border);
+}
+
+.learn-var {
+  display: grid;
+  grid-template-columns: minmax(92px, max-content) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 4px 18px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.learn-var dt {
+  min-width: 0;
+}
+
+.learn-var dt .formula-math {
+  font-size: 12.5px;
+  color: var(--blue);
+  white-space: normal;
+}
+
+.learn-var dd {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.56;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+/* Link from a lesson to the matching place in the app */
+
+.learn-lab-link {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--panel-soft);
+}
+
+.learn-section .learn-lab-link {
+  font-size: 12.5px;
+  line-height: 1.56;
+  color: var(--text-2);
+}
+
+.learn-lab-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.learn-section .learn-lab-link strong {
+  font-weight: 590;
+  color: var(--text);
+}
+
+.learn-lab-link a {
+  color: var(--blue);
+  font-weight: 550;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  transition: color 0.16s ease;
+}
+
+.learn-lab-link a:hover {
+  color: var(--text);
+}
+
 @media (max-width: 1060px) {
   .learn-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -337,5 +442,11 @@
   .learn-dataset .dataset-glyph {
     width: 36px;
     height: 36px;
+  }
+
+  .learn-var {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    padding: 7px 0;
   }
 }

@@ -55,7 +55,7 @@ export function AboutDialog({ open, onClose }: AboutDialogProps) {
           <Icon name="close" size={18} />
         </button>
 
-        <p className="eyebrow">About · Phase 3</p>
+        <p className="eyebrow">About · Phase 4</p>
         <h2 id="about-title" className="dialog-title">
           Perceptron
         </h2>
@@ -122,6 +122,35 @@ export function AboutDialog({ open, onClose }: AboutDialogProps) {
                 </span>
               </div>
             </li>
+            <li>
+              <span className="dialog-mark dialog-mark--ready" aria-hidden="true">
+                <Icon name="check" size={13} strokeWidth={2.2} />
+              </span>
+              <div>
+                <strong>Experiments and comparison — available</strong>
+                <span>
+                  Six guided studies set up the Laboratory or prefill Model comparison: Linear
+                  Classification, The XOR Problem, Learning Curves, Activation Functions, Network
+                  Complexity, and Overfitting. Comparison trains two configurations on the same
+                  points and split, then shows their metrics, a plain-language verdict, and both
+                  decision boundaries side by side.
+                </span>
+              </div>
+            </li>
+            <li>
+              <span className="dialog-mark dialog-mark--ready" aria-hidden="true">
+                <Icon name="check" size={13} strokeWidth={2.2} />
+              </span>
+              <div>
+                <strong>Learn — available</strong>
+                <span>
+                  Eleven short lessons explain neurons, weights and biases, forward propagation,
+                  activation and loss functions, gradient descent, backpropagation, the learning
+                  rate, training versus testing, and overfitting. Every variable is defined, and
+                  each lesson links to where the idea appears in the Laboratory.
+                </span>
+              </div>
+            </li>
           </ul>
         </section>
 
@@ -129,9 +158,11 @@ export function AboutDialog({ open, onClose }: AboutDialogProps) {
           Datasets are deterministic for a given seed, sample count, and noise level. Weights are
           deterministic for a given initialisation seed, so Reset restores the exact starting
           model and Restart draws a new seed. Changing the dataset, sample count, noise, seed,
-          hidden layers, or activation resets the model. The decision map, network diagram, and
-          charts all read the live model and dataset; nothing shown is decorative. Every
-          calculation happens on this device; the app sends no data anywhere.
+          hidden layers, or activation resets the model. Model comparison uses a model without
+          hidden layers as a linear baseline; the Laboratory itself always has at least one hidden
+          layer. The decision map, network diagram, charts, experiment runs, and comparison
+          results all read live models and real data; nothing shown is decorative or prewritten.
+          Every calculation happens on this device; the app sends no data anywhere.
         </p>
       </div>
     </dialog>

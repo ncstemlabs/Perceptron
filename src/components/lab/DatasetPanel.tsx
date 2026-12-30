@@ -77,7 +77,11 @@ export function DatasetPanel() {
           <div className="control-grid">
             <div className="field">
               <div className="field-head">
-                <label className="field-label" htmlFor="sample-count">
+                <label
+                  className="field-label"
+                  htmlFor="sample-count"
+                  title="Total number of generated points across the training and test sets"
+                >
                   Samples
                 </label>
                 <output className="field-value" htmlFor="sample-count">
@@ -97,16 +101,24 @@ export function DatasetPanel() {
                 }
                 style={fillStyle(samplesFill)}
                 aria-valuetext={`${state.samples} samples, ${state.samples / 2} of each class`}
+                aria-describedby="sample-count-hint"
               />
               <div className="field-scale" aria-hidden="true">
                 <span>{SAMPLE_LIMITS.min}</span>
                 <span>{SAMPLE_LIMITS.max}</span>
               </div>
+              <p id="sample-count-hint" className="field-hint field-hint--left">
+                Total points; one fifth are held out for testing.
+              </p>
             </div>
 
             <div className="field">
               <div className="field-head">
-                <label className="field-label" htmlFor="noise-level">
+                <label
+                  className="field-label"
+                  htmlFor="noise-level"
+                  title="How far generated points spread around the ideal shape of the dataset"
+                >
                   Noise
                 </label>
                 <output className="field-value" htmlFor="noise-level">
@@ -126,11 +138,15 @@ export function DatasetPanel() {
                 }
                 style={fillStyle(noiseFill)}
                 aria-valuetext={`Noise level ${state.noise.toFixed(2)}`}
+                aria-describedby="noise-level-hint"
               />
               <div className="field-scale" aria-hidden="true">
                 <span>Clean</span>
                 <span>Noisy</span>
               </div>
+              <p id="noise-level-hint" className="field-hint field-hint--left">
+                How far points spread around the ideal shape of the dataset.
+              </p>
             </div>
           </div>
 

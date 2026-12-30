@@ -148,7 +148,11 @@ export function TrainingPanel() {
       <div className="training-controls">
         <div className="field">
           <div className="field-head">
-            <label className="field-label" htmlFor="learning-rate">
+            <label
+              className="field-label"
+              htmlFor="learning-rate"
+              title="Multiplies every gradient step: w ← w − η · ∂L/∂w"
+            >
               Learning rate
             </label>
             <output className="field-value" htmlFor="learning-rate">
@@ -168,16 +172,24 @@ export function TrainingPanel() {
             }
             style={fillStyle(learningRatePercent)}
             aria-valuetext={learningRate.toFixed(3)}
+            aria-describedby="learning-rate-hint"
           />
           <div className="field-scale" aria-hidden="true">
             <span>{LEARNING_RATE_OPTIONS[0].toFixed(3)}</span>
             <span>{LEARNING_RATE_OPTIONS[LEARNING_RATE_OPTIONS.length - 1].toFixed(3)}</span>
           </div>
+          <p id="learning-rate-hint" className="field-hint field-hint--left">
+            Step size for each weight update. Small values learn slowly; large values can overshoot.
+          </p>
         </div>
 
         <div className="field">
           <div className="field-head">
-            <label className="field-label" htmlFor="training-epochs">
+            <label
+              className="field-label"
+              htmlFor="training-epochs"
+              title="Length of one training run. One epoch is one full pass over the training points."
+            >
               Epochs per run
             </label>
             <output className="field-value" htmlFor="training-epochs">
@@ -195,16 +207,24 @@ export function TrainingPanel() {
             onChange={(event) => dispatch({ type: 'setEpochs', epochs: Number(event.target.value) })}
             style={fillStyle(epochsPercent)}
             aria-valuetext={`${state.epochs} epochs per run`}
+            aria-describedby="training-epochs-hint"
           />
           <div className="field-scale" aria-hidden="true">
             <span>{EPOCH_LIMITS.min}</span>
             <span>{EPOCH_LIMITS.max}</span>
           </div>
+          <p id="training-epochs-hint" className="field-hint field-hint--left">
+            One epoch is one full pass over the training points.
+          </p>
         </div>
 
         <div className="field">
           <div className="field-head">
-            <label className="field-label" htmlFor="batch-size">
+            <label
+              className="field-label"
+              htmlFor="batch-size"
+              title="Mini-batch size: how many samples are averaged into one weight update"
+            >
               Batch size
             </label>
             <output className="field-value" htmlFor="batch-size">
@@ -224,15 +244,23 @@ export function TrainingPanel() {
             }
             style={fillStyle(batchPercent)}
             aria-valuetext={`${batchSize} samples per weight update`}
+            aria-describedby="batch-size-hint"
           />
           <div className="field-scale" aria-hidden="true">
             <span>{BATCH_SIZE_OPTIONS[0]}</span>
             <span>{BATCH_SIZE_OPTIONS[BATCH_SIZE_OPTIONS.length - 1]}</span>
           </div>
+          <p id="batch-size-hint" className="field-hint field-hint--left">
+            Samples averaged into one weight update. Smaller batches update more often.
+          </p>
         </div>
 
         <div className="field">
-          <span className="field-label" id="activation-label">
+          <span
+            className="field-label"
+            id="activation-label"
+            title="Activation function applied inside every hidden layer"
+          >
             Hidden activation
           </span>
           <div className="segmented" role="radiogroup" aria-labelledby="activation-label">

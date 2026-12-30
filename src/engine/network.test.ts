@@ -82,14 +82,28 @@ describe('weight initialisation', () => {
     expect(reluNet.layers[5].weights[0]).toHaveLength(64);
   });
 
-  it('rejects unknown activations, empty hidden stacks, and invalid sizes', () => {
+  it('rejects unknown activations and invalid sizes', () => {
     expect(() => createNetwork(XOR_ARCH, 'gelu' as never, 1)).toThrow(RangeError);
-    expect(() =>
-      createNetwork({ inputSize: 2, hiddenLayers: [], outputSize: 1 }, 'relu', 1),
-    ).toThrow(RangeError);
     expect(() =>
       createNetwork({ inputSize: 2, hiddenLayers: [0], outputSize: 1 }, 'relu', 1),
     ).toThrow(RangeError);
+  });
+
+  it('builds a linear classifier when there are no hidden layers', () => {
+    // 2 → 1: one sigmoid output neuron, so the decision boundary is a straight line.
+    const linear = createNetwork({ inputSize: 2, hiddenLayers: [], outputSize: 1 }, 'relu', 4821);
+    expect(linear.layers).toHaveLength(1);
+    expect(linear.layers[0].weights).toHaveLength(1);
+    expect(linear.layers[0].weights[0]).toHaveLength(2);
+    expect(countTrainableParameters(linear.architecture)).toBe(3);
+    expect(linear.layers[0].biases).toEqual([0]);
+
+    // Forward pass: p = σ(w₁x₁ + w₂x₂ + b).
+    linear.layers[0].weights = [[0.5, -0.25]];
+    linear.layers[0].biases = [0.1];
+    const expected = stableSigmoid(0.5 * 1 - 0.25 * -1 + 0.1);
+    expect(predictProbability(linear, [1, -1])).toBeCloseTo(expected, 12);
+    expect(predictProbability(linear, [0, 0])).toBeCloseTo(stableSigmoid(0.1), 12);
   });
 });
 

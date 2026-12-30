@@ -1,35 +1,34 @@
+import type { ReactNode } from 'react';
 import { Icon } from '../components/icons/Icon';
-import { DatasetGlyph } from '../components/lab/DatasetGlyph';
-import { DATASETS, type DatasetId } from '../datasets';
-
-const DATASET_NOTES: Record<DatasetId, string> = {
-  gaussians:
-    'Two clouds centred on opposite sides of the origin. A straight line can separate them almost perfectly.',
-  xor: 'Classes sit in diagonally opposite quadrants. No straight line can separate them, so the network needs a hidden layer to bend the boundary.',
-  circles:
-    'One class forms a small ring inside the other. A classifier has to close a boundary around the inner class.',
-  spiral:
-    'Two arms wind around each other from the centre. Separating them takes several neurons working together.',
-};
 
 const SECTIONS = [
-  { id: 'classification', label: 'Binary classification' },
-  { id: 'datasets', label: 'Datasets' },
-  { id: 'neurons', label: 'Neurons and layers' },
-  { id: 'parameters', label: 'Trainable parameters' },
-  { id: 'training', label: 'Training' },
-  { id: 'generalisation', label: 'Train, test, and generalisation' },
+  { id: 'neural-network', label: 'What is a neural network?' },
+  { id: 'neuron', label: 'What is a neuron?' },
+  { id: 'weights-biases', label: 'Weights and biases' },
+  { id: 'forward-propagation', label: 'Forward propagation' },
+  { id: 'activation-functions', label: 'Activation functions' },
+  { id: 'loss-functions', label: 'Loss functions' },
+  { id: 'gradient-descent', label: 'Gradient descent' },
+  { id: 'backpropagation', label: 'Backpropagation' },
+  { id: 'learning-rate', label: 'Learning rate' },
+  { id: 'training-testing', label: 'Training versus testing' },
+  { id: 'overfitting', label: 'Overfitting' },
 ] as const;
 
 type SectionId = (typeof SECTIONS)[number]['id'];
 
 const SECTION_TITLES: Record<SectionId, string> = {
-  classification: 'Binary classification',
-  datasets: 'Datasets',
-  neurons: 'Neurons and layers',
-  parameters: 'Trainable parameters',
-  training: 'How training works',
-  generalisation: 'Train, test, and generalisation',
+  'neural-network': 'What is a neural network?',
+  neuron: 'What is a neuron?',
+  'weights-biases': 'Weights and biases',
+  'forward-propagation': 'Forward propagation',
+  'activation-functions': 'Activation functions',
+  'loss-functions': 'Loss functions',
+  'gradient-descent': 'Gradient descent',
+  backpropagation: 'Backpropagation',
+  'learning-rate': 'Learning rate',
+  'training-testing': 'Training versus testing',
+  overfitting: 'Overfitting',
 };
 
 function jumpToSection(id: SectionId) {
@@ -41,6 +40,83 @@ function jumpToSection(id: SectionId) {
   heading?.focus({ preventScroll: true });
 }
 
+function LearnSection({
+  id,
+  num,
+  children,
+}: {
+  id: SectionId;
+  num: string;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      id={`learn-${id}`}
+      className="panel learn-section"
+      aria-labelledby={`learn-${id}-heading`}
+    >
+      <p className="eyebrow">{num}</p>
+      <h2 id={`learn-${id}-heading`} tabIndex={-1} className="learn-title">
+        {SECTION_TITLES[id]}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+interface FormulaRow {
+  note?: string;
+  math: ReactNode;
+  total?: boolean;
+}
+
+function Formula({ rows }: { rows: FormulaRow[] }) {
+  return (
+    <div className="formula">
+      {rows.map((row, index) => (
+        <div
+          key={index}
+          className={`formula-row${row.total ? ' formula-row--total' : ''}`}
+        >
+          {row.note && <span className="formula-note">{row.note}</span>}
+          <span className="formula-math">{row.math}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Variables({ items }: { items: Array<{ symbol: ReactNode; meaning: ReactNode }> }) {
+  return (
+    <div className="learn-vars-block">
+      <p className="learn-vars-label">Every symbol</p>
+      <dl className="learn-vars">
+        {items.map((item, index) => (
+          <div key={index} className="learn-var">
+            <dt>
+              <span className="formula-math">{item.symbol}</span>
+            </dt>
+            <dd>{item.meaning}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+function LabLink({ children }: { children: ReactNode }) {
+  return (
+    <p className="learn-lab-link">
+      <span className="learn-lab-icon" aria-hidden="true">
+        <Icon name="arrowRight" size={14} />
+      </span>
+      <span>
+        <strong>See it in the app:</strong> {children}
+      </span>
+    </p>
+  );
+}
+
 export function LearnPage() {
   return (
     <div className="container page">
@@ -48,8 +124,9 @@ export function LearnPage() {
         <p className="eyebrow">Learn</p>
         <h1 className="page-title">The ideas behind the Laboratory.</h1>
         <p className="page-lead">
-          Short notes on the concepts you meet in the workspace. The formulas match the engine
-          that trains your network in the Laboratory.
+          Eleven short lessons on how a neural network in this laboratory is built, trained, and
+          evaluated. Every formula matches the engine that runs your models, every symbol is
+          explained, and each lesson points to where the idea appears in the app.
         </p>
       </header>
 
@@ -69,283 +146,519 @@ export function LearnPage() {
         </aside>
 
         <article className="learn-article">
-          <section
-            id="learn-classification"
-            className="panel learn-section"
-            aria-labelledby="learn-classification-heading"
-          >
-            <p className="eyebrow">01</p>
-            <h2 id="learn-classification-heading" tabIndex={-1} className="learn-title">
-              {SECTION_TITLES.classification}
-            </h2>
+          <LearnSection id="neural-network" num="01">
             <p>
-              Every network in Perceptron answers one kind of question. It receives a point with
-              two numbers, (x₁, x₂), and predicts which of two classes the point belongs to.
+              A neural network is a function with adjustable numbers. In this laboratory it
+              receives one point with two coordinates, (x₁, x₂), and returns a probability: how
+              likely the point is to belong to class 1. It learns by changing its numbers until
+              its predictions fit the training data.
             </p>
             <p>
-              The numbers have no hidden meaning: x₁ and x₂ are plain coordinates in a flat square.
-              What makes a problem easy or hard is how the two classes are arranged inside that
-              square.
+              It is built from layers. The input layer holds the two coordinates. One or more
+              hidden layers transform them. The output layer reduces the result to a single
+              probability between 0 and 1. The inputs have no hidden meaning: the network only
+              sees the numbers x₁ and x₂, and what it learns is the shape of the boundary between
+              the two classes. Four datasets ship with the app — Gaussian clusters, XOR,
+              concentric circles, and spiral — and their names describe how the classes are
+              arranged in the square.
             </p>
-          </section>
+            <Formula
+              rows={[
+                {
+                  note: 'Network as a function',
+                  math: <>f(x₁, x₂) → p ∈ [0, 1]</>,
+                },
+              ]}
+            />
+            <Variables
+              items={[
+                { symbol: 'x₁, x₂', meaning: 'the two input coordinates of a point.' },
+                {
+                  symbol: 'f',
+                  meaning: 'the whole network: every layer and every weight acting together.',
+                },
+                {
+                  symbol: 'p',
+                  meaning: 'the output probability that the point belongs to class 1.',
+                },
+              ]}
+            />
+            <LabLink>
+              open the <a href="#/laboratory/dataset">decision map</a>. The shaded region is the
+              network’s output across the whole square, and the line is where its output equals
+              0.5.
+            </LabLink>
+          </LearnSection>
 
-          <section
-            id="learn-datasets"
-            className="panel learn-section"
-            aria-labelledby="learn-datasets-heading"
-          >
-            <p className="eyebrow">02</p>
-            <h2 id="learn-datasets-heading" tabIndex={-1} className="learn-title">
-              {SECTION_TITLES.datasets}
-            </h2>
+          <LearnSection id="neuron" num="02">
             <p>
-              Four patterns ship with the Laboratory. Each one generates real points with binary
-              labels 0 and 1 from a seeded random number generator, so the same seed always
-              produces the same data.
+              A neuron is one unit inside a layer. It receives every value from the previous
+              layer, multiplies each value by its own weight, adds a bias, and passes the sum
+              through an activation function. The weighted sum before the activation is called
+              the pre-activation; the value the neuron sends on is its activation.
             </p>
-            <ul className="learn-dataset-list">
-              {DATASETS.map((dataset) => (
-                <li key={dataset.id} className="learn-dataset">
-                  <DatasetGlyph id={dataset.id} />
-                  <div className="learn-dataset-copy">
-                    <div className="learn-dataset-head">
-                      <strong>{dataset.name}</strong>
-                      <span className="chip">{dataset.property}</span>
-                    </div>
-                    <p>{DATASET_NOTES[dataset.id]}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <p>
-              Before training starts, the points are split into a training set and a test set. The
-              split is stratified: each class gives the same fraction of its points to the test
-              set, so both sets represent both classes. The test points are never used to update
-              weights.
-            </p>
-          </section>
+            <Formula
+              rows={[
+                {
+                  note: 'Weighted sum',
+                  math: (
+                    <>
+                      z = w₁a₁ + w₂a₂ + … + w<sub>n</sub>a<sub>n</sub> + b
+                    </>
+                  ),
+                },
+                { note: 'Activation', math: <>a = f(z)</> },
+              ]}
+            />
+            <Variables
+              items={[
+                { symbol: 'z', meaning: 'pre-activation: the weighted sum before the activation function.' },
+                {
+                  symbol: 'aᵢ',
+                  meaning: 'the activation received from input i of the previous layer (for example a₁ = x₁ in the first layer).',
+                },
+                { symbol: 'wᵢ', meaning: 'the weight this neuron gives to input i.' },
+                { symbol: 'b', meaning: 'the bias of this neuron.' },
+                { symbol: 'n', meaning: 'the number of inputs this neuron receives.' },
+                { symbol: 'f', meaning: 'the activation function, for example ReLU.' },
+                { symbol: 'a', meaning: 'the activation this neuron sends to the next layer.' },
+              ]}
+            />
+            <LabLink>
+              hover or tap a neuron in the{' '}
+              <a href="#/laboratory/network">network diagram</a>. Its tooltip shows the
+              activation a, the pre-activation z, and the bias b for the current probe point.
+            </LabLink>
+          </LearnSection>
 
-          <section
-            id="learn-neurons"
-            className="panel learn-section"
-            aria-labelledby="learn-neurons-heading"
-          >
-            <p className="eyebrow">03</p>
-            <h2 id="learn-neurons-heading" tabIndex={-1} className="learn-title">
-              {SECTION_TITLES.neurons}
-            </h2>
+          <LearnSection id="weights-biases" num="03">
             <p>
-              A network is built from layers of simple units. Each neuron takes every value from
-              the previous layer, multiplies each one by a weight, adds a bias, and passes the sum
-              through an activation function. Stacking these units lets the network represent
-              patterns that a straight line cannot.
+              Weights and biases are the trainable parameters: the numbers that training changes.
+              A weight says how strongly one neuron’s value affects the next. Its sign gives the
+              direction, positive pushing the sum up and negative pushing it down, and its size
+              gives the strength. A bias is added after the weighted sum. It shifts the sum and
+              lets a neuron respond even when every input is zero.
             </p>
-            <div className="formula">
-              <div className="formula-row">
-                <span className="formula-math">
-                  z = w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + … + w
-                  <sub>n</sub>x<sub>n</sub> + b
-                </span>
-              </div>
-              <div className="formula-row">
-                <span className="formula-math">
-                  a = f(z)
-                </span>
-              </div>
-            </div>
+            <Formula
+              rows={[
+                { note: 'One connection', math: <>contribution = w · a</> },
+                {
+                  note: 'Whole neuron',
+                  math: (
+                    <>
+                      z = Σ<sub>i</sub> w<sub>i</sub>a<sub>i</sub> + b
+                    </>
+                  ),
+                },
+              ]}
+            />
+            <Variables
+              items={[
+                { symbol: 'w', meaning: 'a weight: how strongly one neuron influences another.' },
+                { symbol: 'a', meaning: 'the activation of the sending neuron.' },
+                { symbol: 'w · a', meaning: 'that connection’s contribution to the receiving neuron’s sum.' },
+                { symbol: 'Σᵢ', meaning: 'the sum over every input i of the neuron.' },
+                { symbol: 'b', meaning: 'the bias: a constant added to the sum.' },
+                { symbol: 'z', meaning: 'the resulting pre-activation.' },
+              ]}
+            />
             <p>
-              Hidden layers choose one of three activations: ReLU (max(0, z)), Tanh, or Sigmoid.
-              The input layer holds the two coordinates (x₁, x₂). Hidden layers transform them.
-              The single output neuron always uses the sigmoid function{' '}
-              <span className="formula-math">σ(z) = 1 / (1 + e<sup>−z</sup>)</span>, so its value
-              between 0 and 1 is read as the estimated probability that the point belongs to class
-              1. Every layer is fully connected, so each neuron receives a connection from every
-              neuron in the layer before it.
+              A transition from n<sub>in</sub> inputs to n<sub>out</sub> neurons has n
+              <sub>in</sub> × n<sub>out</sub> weights plus n<sub>out</sub> biases. For example,
+              the default architecture 2 → 8 → 8 → 1 has (2×8 + 8) + (8×8 + 8) + (8×1 + 1) = 24 +
+              72 + 9 = 105 trainable parameters. The Laboratory’s Architecture panel recalculates
+              this count whenever you change a layer.
             </p>
-          </section>
+            <LabLink>
+              in the <a href="#/laboratory/network">network diagram</a>, line thickness grows with
+              the weight’s absolute value |w|; blue lines are positive weights and rose lines are
+              negative. Hover a connection to read its exact w, the source activation a, and the
+              contribution w · a.
+            </LabLink>
+          </LearnSection>
 
-          <section
-            id="learn-parameters"
-            className="panel learn-section"
-            aria-labelledby="learn-parameters-heading"
-          >
-            <p className="eyebrow">04</p>
-            <h2 id="learn-parameters-heading" tabIndex={-1} className="learn-title">
-              {SECTION_TITLES.parameters}
-            </h2>
+          <LearnSection id="forward-propagation" num="04">
             <p>
-              Trainable parameters are the numbers the network changes while it learns: one
-              weight for every connection, plus one bias for every neuron that receives
-              connections.
+              Forward propagation is the pass that turns an input into a prediction. It starts
+              with the coordinates, applies every hidden layer in order, and ends at the output
+              neuron, whose sigmoid value is read as P(class 1).
             </p>
-            <div className="formula">
-              <div className="formula-row">
-                <span className="formula-math">
-                  parameters between two layers = n<sub>in</sub> × n<sub>out</sub> + n<sub>out</sub>
-                </span>
-              </div>
-            </div>
+            <Formula
+              rows={[
+                { note: 'Input layer', math: <>a⁽⁰⁾ = x = (x₁, x₂)</> },
+                {
+                  note: 'Layer ℓ = 1 … L',
+                  math: <>z⁽ˡ⁾ = W⁽ˡ⁾ a⁽ˡ⁻¹⁾ + b⁽ˡ⁾</>,
+                },
+                { note: 'Hidden activation', math: <>a⁽ˡ⁾ = f(z⁽ˡ⁾)</>, },
+                {
+                  note: 'Output (sigmoid)',
+                  math: (
+                    <>
+                      p = σ(z⁽ᴸ⁾) = 1 / (1 + e<sup>−z⁽ᴸ⁾</sup>)
+                    </>
+                  ),
+                },
+              ]}
+            />
+            <Variables
+              items={[
+                { symbol: 'x', meaning: 'the input point, with coordinates x₁ and x₂.' },
+                { symbol: 'ℓ', meaning: 'layer index: 1 is the first hidden layer, L is the output layer.' },
+                { symbol: 'L', meaning: 'the number of trained layers after the input (hidden layers plus the output).' },
+                {
+                  symbol: 'a⁽ˡ⁾',
+                  meaning: 'vector of activations (outputs) of layer ℓ; a⁽⁰⁾ is the input.',
+                },
+                {
+                  symbol: 'W⁽ˡ⁾',
+                  meaning: 'weight matrix of layer ℓ; its entry W⁽ˡ⁾ⱼᵢ is the weight from neuron i of layer ℓ−1 to neuron j of layer ℓ.',
+                },
+                { symbol: 'b⁽ˡ⁾', meaning: 'vector of biases of layer ℓ.' },
+                { symbol: 'z⁽ˡ⁾', meaning: 'vector of pre-activations of layer ℓ.' },
+                { symbol: 'f', meaning: 'the hidden activation function (ReLU, Tanh, or Sigmoid).' },
+                { symbol: 'σ', meaning: 'the sigmoid function, always used at the output.' },
+                { symbol: 'p', meaning: 'the output probability P(class 1).' },
+                { symbol: 'e', meaning: 'Euler’s number, about 2.71828.' },
+              ]}
+            />
             <p>
-              Here n<sub>in</sub> is the number of neurons in the previous layer and n
-              <sub>out</sub> is the number in the next layer. The Laboratory opens with the
-              architecture 2 → 8 → 8 → 1:
+              The output layer has one neuron, so p is a single number in (0, 1). One forward pass
+              evaluates one point. The decision map evaluates the same pass at every vertex of a
+              65 × 65 grid — 4,225 forward passes — and shades each cell by its p.
             </p>
-            <div className="formula">
-              <div className="formula-row">
-                <span className="formula-note">Input → hidden 1</span>
-                <span className="formula-math">2 × 8 + 8 = 24</span>
-              </div>
-              <div className="formula-row">
-                <span className="formula-note">Hidden 1 → hidden 2</span>
-                <span className="formula-math">8 × 8 + 8 = 72</span>
-              </div>
-              <div className="formula-row">
-                <span className="formula-note">Hidden 2 → output</span>
-                <span className="formula-math">8 × 1 + 1 = 9</span>
-              </div>
-              <div className="formula-row formula-row--total">
-                <span className="formula-note">Total</span>
-                <span className="formula-math">24 + 72 + 9 = 105</span>
-              </div>
-            </div>
-            <p>
-              Add a layer or change the neuron count in the Laboratory and this number updates
-              immediately. Weights start from seeded random values — He normal initialisation for
-              ReLU layers, Xavier normal initialisation for Tanh and Sigmoid layers — and every
-              bias starts at zero. Restart draws new random weights from a new seed.
-            </p>
-          </section>
+            <LabLink>
+              hover or click a point in the{' '}
+              <a href="#/laboratory/dataset">decision map</a> to make it the probe. The{' '}
+              <a href="#/laboratory/network">network diagram</a> then shows the activations for
+              that point, and moving the pointer over empty space reads P(class 1) for the
+              coordinates under the cursor.
+            </LabLink>
+          </LearnSection>
 
-          <section
-            id="learn-training"
-            className="panel learn-section"
-            aria-labelledby="learn-training-heading"
-          >
-            <p className="eyebrow">05</p>
-            <h2 id="learn-training-heading" tabIndex={-1} className="learn-title">
-              {SECTION_TITLES.training}
-            </h2>
+          <LearnSection id="activation-functions" num="05">
             <p>
-              Training is how the parameters learn. The network makes a prediction, measures how
-              wrong it was, and nudges every weight and bias in the direction that reduces the
-              error.
+              An activation function decides what a neuron sends on. It is applied to the
+              pre-activation z. Without a nonlinear activation, stacked layers would collapse into
+              one linear function, and every decision boundary would be a straight line.
             </p>
-            <ol className="learn-steps">
-              <li>
-                <span className="step-num" aria-hidden="true">
-                  1
-                </span>
-                <div>
-                  <strong>Forward pass</strong>
-                  <p>Every point passes through the layers to produce a prediction.</p>
-                </div>
-              </li>
-              <li>
-                <span className="step-num" aria-hidden="true">
-                  2
-                </span>
-                <div>
-                  <strong>Loss</strong>
-                  <p>
-                    Binary cross-entropy compares predictions with the true labels and returns one
-                    number: lower is better.
-                  </p>
-                </div>
-              </li>
-              <li>
-                <span className="step-num" aria-hidden="true">
-                  3
-                </span>
-                <div>
-                  <strong>Backpropagation</strong>
-                  <p>
-                    The chain rule works backwards through the network to find how much each
-                    parameter contributed to the loss.
-                  </p>
-                </div>
-              </li>
-              <li>
-                <span className="step-num" aria-hidden="true">
-                  4
-                </span>
-                <div>
-                  <strong>Update</strong>
-                  <p>
-                    Each parameter moves a small step against its gradient. The learning rate
-                    controls the size of that step.
-                  </p>
-                </div>
-              </li>
-            </ol>
-            <div className="formula">
-              <div className="formula-row">
-                <span className="formula-note">Binary cross-entropy</span>
-                <span className="formula-math">
-                  L = −[y log p + (1 − y) log(1 − p)]
-                </span>
-              </div>
-              <div className="formula-row">
-                <span className="formula-note">Gradient descent</span>
-                <span className="formula-math">w ← w − η · ∂L/∂w</span>
-              </div>
-            </div>
+            <Formula
+              rows={[
+                { note: 'ReLU', math: <>f(z) = max(0, z)</> },
+                {
+                  note: 'Tanh',
+                  math: (
+                    <>
+                      f(z) = tanh(z) = (e<sup>z</sup> − e<sup>−z</sup>) / (e<sup>z</sup> + e
+                      <sup>−z</sup>)
+                    </>
+                  ),
+                },
+                {
+                  note: 'Sigmoid',
+                  math: (
+                    <>
+                      f(z) = σ(z) = 1 / (1 + e<sup>−z</sup>)
+                    </>
+                  ),
+                },
+              ]}
+            />
+            <Variables
+              items={[
+                { symbol: 'z', meaning: 'the pre-activation (weighted sum plus bias) entering the activation.' },
+                { symbol: 'f(z)', meaning: 'the activation value the neuron sends on.' },
+                { symbol: 'max(0, z)', meaning: 'z itself when z is positive, and 0 otherwise.' },
+                { symbol: 'tanh(z)', meaning: 'a smooth S-shaped curve with values between −1 and 1.' },
+                { symbol: 'σ(z)', meaning: 'the sigmoid curve, with values between 0 and 1.' },
+                { symbol: 'e', meaning: 'Euler’s number, about 2.71828.' },
+              ]}
+            />
+            <p>
+              ReLU keeps positive values unchanged and returns 0 for negative ones; its slope is 1
+              for positive z and 0 for negative z. Tanh and Sigmoid are smooth S-shapes. For large
+              positive or negative z they flatten out, and their slope approaches zero. A flat
+              region passes very small gradients backwards, which is why hidden Sigmoid layers
+              often learn slowly. Weight initialisation is paired with the choice: He normal for
+              ReLU, Xavier normal for Tanh and Sigmoid. The output layer always uses sigmoid, so
+              its value can be read as a probability.
+            </p>
+            <LabLink>
+              change <a href="#/laboratory/training">Hidden activation</a> in Training and run
+              again. <a href="#/experiments">Experiment 04 — Activation Functions</a> compares
+              the three on the same data and architecture, and{' '}
+              <a href="#/experiments">Experiment 02</a> shows why a nonlinearity is needed at all.
+            </LabLink>
+          </LearnSection>
+
+          <LearnSection id="loss-functions" num="06">
+            <p>
+              A loss function turns predictions into one number that says how wrong the model is.
+              Lower is better. For binary classification this laboratory uses binary
+              cross-entropy, averaged over the points in a set.
+            </p>
+            <Formula
+              rows={[
+                {
+                  note: 'One point',
+                  math: <>L = −[ y · log p + (1 − y) · log(1 − p) ]</>,
+                },
+                {
+                  note: 'Mean over N points',
+                  math: (
+                    <>
+                      Loss = (1 / N) Σ<sub>i</sub> L<sub>i</sub>
+                    </>
+                  ),
+                },
+              ]}
+            />
+            <Variables
+              items={[
+                { symbol: 'L', meaning: 'the loss for one point.' },
+                { symbol: 'y', meaning: 'the true label of the point: 0 or 1.' },
+                { symbol: 'p', meaning: 'the model’s predicted probability that the point is class 1.' },
+                { symbol: 'log', meaning: 'the natural logarithm.' },
+                { symbol: 'N', meaning: 'the number of points in the set being measured (train or test).' },
+                { symbol: 'Lᵢ', meaning: 'the loss of point i; the mean of all Lᵢ is the reported loss.' },
+              ]}
+            />
+            <p>
+              When y = 1, the loss is −log p: close to 0 when p is near 1, and large when the
+              model is confident and wrong. When y = 0, the loss is −log(1 − p), which behaves the
+              same way around p = 0. The engine computes this quantity directly from the output
+              logit z in a numerically stable form, L = max(z, 0) − z · y + log(1 + e
+              <sup>−|z|</sup>), so extreme logits cannot overflow. Accuracy is not used to train
+              the network because it is a step function with no useful slope; cross-entropy is
+              smooth and its gradient is well defined.
+            </p>
+            <LabLink>
+              the <a href="#/laboratory/analytics">Analytics</a> panel plots the measured loss at
+              every epoch for training and test sets. The metric tiles show the latest value.
+            </LabLink>
+          </LearnSection>
+
+          <LearnSection id="gradient-descent" num="07">
+            <p>
+              Gradient descent reduces the loss step by step. The gradient ∂L/∂w is the slope of
+              the loss with respect to a weight w: it points in the direction that increases the
+              loss. To reduce the loss, the weight moves in the opposite direction.
+            </p>
+            <Formula
+              rows={[
+                { note: 'Weight update', math: <>w ← w − η · ∂L/∂w</> },
+                { note: 'Bias update', math: <>b ← b − η · ∂L/∂b</> },
+                { note: 'Vector form', math: <>w ← w − η ∇L(w)</>, total: true },
+              ]}
+            />
+            <Variables
+              items={[
+                { symbol: 'w', meaning: 'a weight of the network (in vector form, all weights and biases at once).' },
+                { symbol: 'b', meaning: 'a bias of the network.' },
+                { symbol: 'η', meaning: 'eta, the learning rate: the size of the step.' },
+                { symbol: '∂L/∂w', meaning: 'partial derivative of the loss with respect to w: how much L changes when w changes slightly.' },
+                { symbol: '∇L(w)', meaning: 'gradient: the vector of all partial derivatives of the loss with respect to the parameters.' },
+                { symbol: '←', meaning: '“is updated to”: the new value replaces the old one.' },
+              ]}
+            />
             <p>
               Perceptron uses mini-batch gradient descent. Each epoch shuffles the training points
-              and splits them into batches. For every batch, backpropagation sums the gradients of
+              and splits them into batches. For each batch, backpropagation sums the gradients of
               its samples, the batch mean gives the step direction, and every weight and bias
-              moves once. One pass over the whole training set is an epoch.
+              moves once. Then the next batch. One complete pass over the training set is one
+              epoch. Because the step is averaged over several samples, a batch works like a
+              smoothed estimate of the gradient.
             </p>
-            <p>
-              A learning rate that is too small makes training slow; one that is too large can
-              make the loss jump around or diverge. The sigmoid activation has small gradients
-              when its inputs are far from zero, so a sigmoid hidden layer often needs a higher
-              learning rate or more epochs than ReLU or Tanh.
-            </p>
-            <div className="inline-note inline-note--ready" role="note">
-              <span className="inline-note-icon" aria-hidden="true">
-                <Icon name="activity" size={15} />
-              </span>
-              <p>
-                <strong>The training engine and every visualisation run in your browser.</strong>{' '}
-                Forward pass, backpropagation, and every parameter update use real numbers. The
-                decision map shades P(class 1) on a 64 × 64 grid and draws the P = 0.5 contour
-                from the current model; the network diagram shows real weights and the probe
-                point's activations; the charts plot the measured history.
-              </p>
-            </div>
-          </section>
+            <LabLink>
+              set <a href="#/laboratory/training">Batch size and learning rate</a> in Training.
+              The <a href="#/laboratory/analytics">loss chart</a> shows the effect of each update
+              as the loss falls, or fails to fall.
+            </LabLink>
+          </LearnSection>
 
-          <section
-            id="learn-generalisation"
-            className="panel learn-section"
-            aria-labelledby="learn-generalisation-heading"
-          >
-            <p className="eyebrow">06</p>
-            <h2 id="learn-generalisation-heading" tabIndex={-1} className="learn-title">
-              {SECTION_TITLES.generalisation}
-            </h2>
+          <LearnSection id="backpropagation" num="08">
             <p>
-              Perceptron reports two sets of metrics: training metrics on the examples used for
-              learning, and test metrics on examples the network has never seen. The test split is
-              one fifth of the generated points. A prediction counts as correct when the output
-              probability is at least 0.5 for class 1, or below 0.5 for class 0. In the decision
-              map, filled circles are training points and hollow rings are test points. Hover a
-              point to see its true class, the model's prediction, and the probability; click to
-              pin it as the probe shown in the network diagram.
+              Backpropagation is the algorithm that computes ∂L/∂w and ∂L/∂b for every parameter
+              efficiently. It records every z and a during a forward pass, starts from the error
+              at the output, and uses the chain rule to carry that error backwards through the
+              layers.
+            </p>
+            <Formula
+              rows={[
+                { note: 'Output error', math: <>δ⁽ᴸ⁾ = a⁽ᴸ⁾ − y</> },
+                {
+                  note: 'Error passed back',
+                  math: <>δ⁽ˡ⁻¹⁾ = (W⁽ˡ⁾ᵀ δ⁽ˡ⁾) ⊙ f′(z⁽ˡ⁻¹⁾)</>,
+                },
+                { note: 'Weight gradient', math: <>∂L/∂W⁽ˡ⁾ = δ⁽ˡ⁾ (a⁽ˡ⁻¹⁾)ᵀ</> },
+                { note: 'Bias gradient', math: <>∂L/∂b⁽ˡ⁾ = δ⁽ˡ⁾</> },
+              ]}
+            />
+            <Variables
+              items={[
+                { symbol: 'δ⁽ˡ⁾', meaning: 'delta: the error vector of layer ℓ, showing how much each pre-activation contributes to the loss.' },
+                { symbol: 'a⁽ᴸ⁾', meaning: 'the output activation: the predicted probability p.' },
+                { symbol: 'y', meaning: 'the true label (0 or 1).' },
+                { symbol: 'W⁽ˡ⁾', meaning: 'the weight matrix of layer ℓ.' },
+                { symbol: 'Wᵀ', meaning: 'the transpose of W: rows and columns swapped, so error flows back to the previous layer.' },
+                { symbol: '⊙', meaning: 'element-wise multiplication of two vectors.' },
+                { symbol: "f′", meaning: 'the derivative (slope) of the hidden activation function.' },
+                { symbol: 'z⁽ˡ⁻¹⁾', meaning: 'the pre-activation of the earlier layer.' },
+                { symbol: '∂L/∂W⁽ˡ⁾, ∂L/∂b⁽ˡ⁾', meaning: 'the gradients of the loss for the weights and biases of layer ℓ.' },
+                { symbol: 'ℓ', meaning: 'layer index; L is the output layer.' },
+              ]}
+            />
+            <p>
+              The output error simplifies to a − y because the output is sigmoid and the loss is
+              binary cross-entropy. Each earlier layer builds its error from the layer after it,
+              weighted by the connections between them and scaled by the local slope f′. The
+              derivatives in the engine are written by hand, and the test suite compares them with
+              numerical finite differences on several architectures and activations.
+            </p>
+            <LabLink>
+              backpropagation has no separate panel because it leaves no values of its own — it
+              only changes weights. You see its result in the{' '}
+              <a href="#/laboratory/analytics">loss chart</a> and in the{' '}
+              <a href="#/laboratory/network">network diagram</a>, where connections grow or shrink
+              as gradients update w.
+            </LabLink>
+          </LearnSection>
+
+          <LearnSection id="learning-rate" num="09">
+            <p>
+              The learning rate η multiplies every gradient step. It is the most direct control
+              over how training behaves. If η is too small, weights change slowly and the loss
+              falls slowly; the run may end before the model has converged. If η is too large,
+              steps overshoot: the loss can jump, oscillate, or grow beyond the largest number the
+              computer can store. When an update would produce a non-finite weight, the engine
+              skips that update and the controller pauses with a warning.
+            </p>
+            <Formula
+              rows={[
+                { note: 'Step', math: <>Δw = −η · ∂L/∂w</> },
+                { note: 'New weight', math: <>w<sub>new</sub> = w + Δw</> },
+              ]}
+            />
+            <Variables
+              items={[
+                { symbol: 'η', meaning: 'eta, the learning rate.' },
+                { symbol: '∂L/∂w', meaning: 'the gradient: how the loss changes with the weight.' },
+                { symbol: 'Δw', meaning: 'delta w: the change applied to the weight in one update.' },
+                { symbol: 'w, w_new', meaning: 'the weight before and after the update.' },
+              ]}
+            />
+            <p>
+              Batch size interacts with the learning rate. Small batches make many updates per
+              epoch, each based on few samples and therefore noisier. Large batches make fewer,
+              smoother updates. Learning rate and batch size together decide how far the weights
+              travel during one epoch.
+            </p>
+            <LabLink>
+              try several values with the{' '}
+              <a href="#/laboratory/training">learning-rate slider</a>, pressing Reset between
+              runs so the starting weights stay the same.{' '}
+              <a href="#/experiments">Experiment 03 — Learning Curves</a> is built around exactly
+              this comparison, and <a href="#/compare">Model comparison</a> can train two
+              learning rates side by side.
+            </LabLink>
+          </LearnSection>
+
+          <LearnSection id="training-testing" num="10">
+            <p>
+              A model is scored on two separate sets of points. The <strong>training set</strong>{' '}
+              holds four fifths of the generated points and drives learning: gradients are
+              computed from it, and only from it. The <strong>test set</strong> holds the other
+              fifth and is never used to update a weight. Test metrics estimate how well the
+              model generalises to points it has not seen.
             </p>
             <p>
-              When training accuracy is high but test accuracy is much lower, the network has
-              memorised its training points instead of learning the pattern. That gap is called
-              overfitting. When both scores are low, the network is underfitting: it lacks
-              capacity, or it has not trained long enough.
+              The split is stratified: each class contributes the same fraction of its points to
+              each side, so both sets represent both classes. It is deterministic for the dataset
+              seed and disjoint: no point appears in both sets. After every epoch, loss and
+              accuracy are measured on both sets from real predictions.
+            </p>
+            <Formula
+              rows={[
+                { note: 'Predicted class', math: <>ŷ = 1 if p ≥ 0.5, otherwise 0</> },
+                {
+                  note: 'Accuracy',
+                  math: (
+                    <>
+                      accuracy = (1 / N) Σ<sub>i</sub> 1[ ŷ<sub>i</sub> = y<sub>i</sub> ]
+                    </>
+                  ),
+                },
+              ]}
+            />
+            <Variables
+              items={[
+                { symbol: 'p', meaning: 'the predicted probability of class 1 for a point.' },
+                { symbol: 'ŷ', meaning: 'y-hat: the predicted class (0 or 1), chosen by the 0.5 threshold.' },
+                { symbol: 'N', meaning: 'the number of points in the set being measured.' },
+                { symbol: 'yᵢ', meaning: 'the true label of point i.' },
+                { symbol: '1[condition]', meaning: 'an indicator: 1 when the condition is true, and 0 otherwise.' },
+                { symbol: 'Σᵢ', meaning: 'the sum over all points in the set.' },
+              ]}
+            />
+            <p>
+              In the decision map, filled circles are training points and hollow rings are test
+              points. In the charts, training is solid blue and test is dashed violet. In Model
+              comparison, both models receive the very same points and the very same split, so
+              their test scores can be compared fairly.
+            </p>
+            <LabLink>
+              read the legend above the <a href="#/laboratory/dataset">decision map</a> and hover
+              any point to see its split. The{' '}
+              <a href="#/laboratory/analytics">loss and accuracy charts</a> keep the two sets on
+              separate lines.
+            </LabLink>
+          </LearnSection>
+
+          <LearnSection id="overfitting" num="11">
+            <p>
+              Overfitting happens when a model learns the particular training points — including
+              their noise — instead of the pattern that separates the classes. Training scores
+              keep improving while test scores stall or get worse. The difference between the two
+              is the generalisation gap.
+            </p>
+            <Formula
+              rows={[
+                {
+                  note: 'Gap',
+                  math: <>gap = accuracy<sub>train</sub> − accuracy<sub>test</sub></>,
+                },
+              ]}
+            />
+            <Variables
+              items={[
+                { symbol: 'accuracy_train', meaning: 'the share of training points classified correctly.' },
+                { symbol: 'accuracy_test', meaning: 'the share of held-out test points classified correctly.' },
+                { symbol: 'gap', meaning: 'their difference in percentage points; positive when training accuracy is higher.' },
+              ]}
+            />
+            <p>
+              Typical signs are a training loss that keeps falling while test loss stops falling
+              or rises, and a training accuracy that is much higher than test accuracy. The
+              opposite is <strong>underfitting</strong>: both scores are low because the model is
+              too simple or has not trained long enough. The gap is a clue, not a complete
+              verdict. A model can overfit and still score well when the test set is small.
             </p>
             <p>
-              The noise control in the Laboratory is a direct way to explore this. More noise
-              makes the true boundary harder to see, which tends to widen the gap between training
-              and test performance. Try the Spiral study in Experiments to watch that gap open as
-              training continues.
+              This laboratory has no weight decay, dropout, or early stopping. You control
+              capacity, data noise, and training length directly: raise or lower noise, add or
+              remove neurons and layers, and change the epochs per run. A more flexible model has
+              more parameters and can bend its boundary further to fit individual points; whether
+              that helps depends on the held-out score.
             </p>
-          </section>
+            <LabLink>
+              raise <a href="#/laboratory/dataset">Noise</a>, watch the split curves in{' '}
+              <a href="#/laboratory/analytics">Analytics</a>, and read the verdict in{' '}
+              <a href="#/compare">Model comparison</a>.{' '}
+              <a href="#/experiments">Experiment 06 — Overfitting</a> brings these controls
+              together, and <a href="#/experiments">Experiment 05 — Network Complexity</a> varies
+              capacity on the same data.
+            </LabLink>
+          </LearnSection>
         </article>
       </div>
     </div>

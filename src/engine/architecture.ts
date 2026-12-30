@@ -9,7 +9,10 @@
 export interface NetworkArchitecture {
   /** Number of input features (2 for every 2D dataset). */
   inputSize: number;
-  /** Neuron count for each hidden layer, in order. */
+  /**
+   * Neuron count for each hidden layer, in order. Empty means no hidden
+   * layer: a linear classifier (used by the model comparison tool).
+   */
   hiddenLayers: number[];
   /** Number of output neurons (1 for binary classification). */
   outputSize: number;
