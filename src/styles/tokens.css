@@ -1,0 +1,114 @@
+/* Design tokens. Dark is the default; [data-theme='light'] overrides for light mode. */
+
+:root {
+  color-scheme: dark;
+
+  --font-sans: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display',
+    'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* Surfaces */
+  --bg: #07080b;
+  --bg-wash: rgba(80, 120, 255, 0.09);
+  --panel: #0e1117;
+  --panel-soft: #151923;
+  --panel-hover: #1a1f2c;
+  --sunken: #0a0c11;
+  --plot-bg: #0a0c11;
+  --nav-active: #1c2231;
+  --track: rgba(255, 255, 255, 0.1);
+
+  /* Lines and text */
+  --border: rgba(255, 255, 255, 0.075);
+  --border-strong: rgba(255, 255, 255, 0.15);
+  --text: #f2f4f8;
+  --text-2: #a6adbb;
+  --text-3: #7d8597;
+  --text-inverse: #0a0c10;
+
+  /* Accents */
+  --blue: #5b8cff;
+  --blue-fill: #2f6bf2;
+  --blue-fill-hover: #2860e0;
+  --blue-soft: rgba(91, 140, 255, 0.12);
+  --violet: #a48bff;
+  --violet-soft: rgba(164, 139, 255, 0.12);
+  --cyan: #4ad3e8;
+  --cyan-soft: rgba(74, 211, 232, 0.12);
+  --mint: #52d6a6;
+  --mint-soft: rgba(82, 214, 166, 0.1);
+  --amber: #e6b566;
+  --amber-soft: rgba(230, 181, 102, 0.1);
+  --danger: #ff7f7f;
+  --danger-soft: rgba(255, 127, 127, 0.1);
+  --focus: #7ea4ff;
+
+  /* Plot, chart and diagram */
+  --plot-grid: rgba(255, 255, 255, 0.055);
+  --plot-zero: rgba(255, 255, 255, 0.12);
+  --plot-border: rgba(255, 255, 255, 0.06);
+  --plot-tick: #8a92a4;
+  --net-edge: #9db4ff;
+
+  /* Effects */
+  --shadow-panel: 0 1px 0 rgba(255, 255, 255, 0.035) inset, 0 28px 56px -32px rgba(0, 0, 0, 0.7);
+  --shadow-float: 0 32px 80px -20px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --header-bg: rgba(7, 8, 11, 0.74);
+  --backdrop: rgba(2, 3, 5, 0.64);
+
+  /* Shape */
+  --radius-panel: 22px;
+  --radius-card: 16px;
+  --radius-control: 12px;
+  --radius-pill: 999px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #f4f5f7;
+  --bg-wash: rgba(47, 102, 232, 0.06);
+  --panel: #ffffff;
+  --panel-soft: #f3f5f9;
+  --panel-hover: #eceff5;
+  --sunken: #f7f8fb;
+  --plot-bg: #fafbfd;
+  --nav-active: #ffffff;
+  --track: rgba(21, 28, 45, 0.1);
+
+  --border: rgba(21, 28, 45, 0.08);
+  --border-strong: rgba(21, 28, 45, 0.17);
+  --text: #14161c;
+  --text-2: #545b6a;
+  --text-3: #697181;
+  --text-inverse: #ffffff;
+
+  --blue: #2f66e8;
+  --blue-fill: #2f66e8;
+  --blue-fill-hover: #2457cf;
+  --blue-soft: rgba(47, 102, 232, 0.08);
+  --violet: #6d55d4;
+  --violet-soft: rgba(109, 85, 212, 0.08);
+  --cyan: #0b8fa8;
+  --cyan-soft: rgba(11, 143, 168, 0.1);
+  --mint: #0c7c58;
+  --mint-soft: rgba(12, 124, 88, 0.09);
+  --amber: #8f5f0c;
+  --amber-soft: rgba(143, 95, 12, 0.09);
+  --danger: #c63f3f;
+  --danger-soft: rgba(198, 63, 63, 0.08);
+  --focus: #2f66e8;
+
+  --plot-grid: rgba(21, 28, 45, 0.06);
+  --plot-zero: rgba(21, 28, 45, 0.14);
+  --plot-border: rgba(21, 28, 45, 0.06);
+  --plot-tick: #6c7484;
+  --net-edge: #586a9c;
+
+  --shadow-panel: 0 1px 2px rgba(16, 24, 40, 0.04), 0 24px 48px -30px rgba(16, 24, 40, 0.22);
+  --shadow-float: 0 32px 80px -24px rgba(16, 24, 40, 0.32), 0 0 0 1px rgba(16, 24, 40, 0.06);
+  --header-bg: rgba(244, 245, 247, 0.8);
+  --backdrop: rgba(23, 26, 33, 0.4);
+}
