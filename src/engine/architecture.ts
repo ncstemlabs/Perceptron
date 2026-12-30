@@ -2,8 +2,8 @@
  * Architecture maths for a fully connected feed-forward network.
  *
  * This module is pure TypeScript with no React or DOM dependencies so it can
- * be tested on its own. Phase 2 adds the forward pass, backpropagation and
- * optimiser in this folder, behind the same interface.
+ * be tested on its own. The training engine lives beside it in this folder;
+ * the visualisation maths lives in src/visualization behind the same rule.
  */
 
 export interface NetworkArchitecture {

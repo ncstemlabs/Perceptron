@@ -1,10 +1,23 @@
-/* Analytics panel: loss chart, metric tiles and model status */
+/* Analytics panel: loss and accuracy charts, metric tiles and model status */
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
 
 .chart-card {
+  min-width: 0;
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   background: var(--plot-bg);
+}
+
+.metric-chart {
+  display: flex;
+  flex-direction: column;
 }
 
 .chart-head {
@@ -44,6 +57,18 @@
   background: var(--violet);
 }
 
+.legend-swatch {
+  width: 18px;
+  height: 0;
+  flex: none;
+  border-top: 2px solid var(--blue);
+  border-radius: 2px;
+}
+
+.legend-swatch--test {
+  border-top: 2px dashed var(--violet);
+}
+
 .legend-value {
   margin-left: 2px;
   font-family: var(--font-mono);
@@ -59,6 +84,11 @@
 .loss-chart-svg {
   width: 100%;
   height: auto;
+}
+
+.loss-chart-svg.is-interactive {
+  cursor: crosshair;
+  touch-action: pan-y;
 }
 
 .loss-grid {
@@ -113,6 +143,79 @@
   fill: var(--violet);
 }
 
+.loss-dot--active {
+  stroke-width: 1.8;
+}
+
+.chart-crosshair {
+  stroke: var(--plot-zero);
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+/* Hover tooltip inside the chart body; --tip-x tracks the hovered epoch. */
+.chart-tip {
+  position: absolute;
+  top: 8px;
+  left: clamp(8px, var(--tip-x, 50%), calc(100% - 186px));
+  z-index: 4;
+  width: 172px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 11px;
+  background: var(--panel);
+  box-shadow: var(--shadow-float);
+  pointer-events: none;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.chart-tip-epoch {
+  display: block;
+  margin-bottom: 3px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.chart-tip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chart-tip-row + .chart-tip-row {
+  margin-top: 2px;
+}
+
+.chart-tip-mark {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+}
+
+.chart-tip-mark--train {
+  background: var(--blue);
+}
+
+.chart-tip-mark--test {
+  background: var(--violet);
+}
+
+.chart-tip-label {
+  color: var(--text-2);
+}
+
+.chart-tip-value {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-weight: 550;
+  color: var(--text);
+}
+
 .loss-empty {
   position: absolute;
   inset: 0;
@@ -124,6 +227,12 @@
   padding: 20px 16px 26px;
   text-align: center;
   pointer-events: none;
+}
+
+.loss-empty--solo {
+  position: static;
+  min-height: 188px;
+  padding: 26px 16px;
 }
 
 .loss-empty-icon {
@@ -244,6 +353,12 @@
   background: var(--border-strong);
 }
 
+@media (max-width: 1279px) {
+  .charts-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 1160px) {
   .metric-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -251,6 +366,10 @@
 }
 
 @media (max-width: 640px) {
+  .charts-grid {
+    gap: 12px;
+  }
+
   .metric-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -265,6 +384,13 @@
 
   .loss-chart {
     padding: 2px 4px 6px;
+  }
+
+  .chart-tip {
+    top: 6px;
+    width: 168px;
+    padding: 7px 9px;
+    font-size: 11px;
   }
 
   .model-status {
@@ -286,5 +412,14 @@
 
   .loss-axis-label--y {
     display: none;
+  }
+
+  .loss-tick-group--minor {
+    display: none;
+  }
+
+  .loss-empty--solo {
+    min-height: 158px;
+    padding: 20px 12px;
   }
 }

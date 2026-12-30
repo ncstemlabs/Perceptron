@@ -67,7 +67,7 @@
 }
 
 .dataset-panel {
-  grid-column: span 5;
+  grid-column: 1 / -1;
 }
 
 .network-panel {
@@ -79,7 +79,7 @@
 }
 
 .analytics-panel {
-  grid-column: span 7;
+  grid-column: 1 / -1;
 }
 
 /* On desktop the jump bar stays within reach under the sticky header. */

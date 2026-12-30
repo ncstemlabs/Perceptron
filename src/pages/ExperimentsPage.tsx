@@ -20,7 +20,7 @@ export function ExperimentsPage() {
         <p className="page-lead">
           Experiments are short, structured studies built on the same engine as the Laboratory.
           Load one to set up the dataset, network, and training plan, then change a single input
-          and read the result.
+          and read the result in the decision map, network diagram, and charts.
         </p>
       </header>
 
@@ -64,7 +64,8 @@ export function ExperimentsPage() {
           <h2 className="cta-title">Prepare a study in the Laboratory</h2>
           <p className="cta-copy">
             Loading a study applies its preset to the Laboratory, where every control stays
-            adjustable and training starts when you press Start.
+            adjustable and training starts when you press Start. As it trains, watch the
+            decision boundary, activations, and metrics update.
           </p>
         </div>
         <a className="btn btn--primary" href="#/laboratory">

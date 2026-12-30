@@ -1,12 +1,12 @@
-/* Network architecture panel: diagram, layer controls and parameter summary */
+/* Network architecture panel: live diagram, layer controls and parameter summary */
 
 .diagram-stage {
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: 300px;
-  padding: 20px 14px 14px;
+  min-height: 340px;
+  padding: 16px 14px 14px;
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
@@ -14,8 +14,9 @@
 }
 
 .diagram {
+  position: relative;
   width: 100%;
-  max-width: 720px;
+  max-width: 820px;
   margin-inline: auto;
 }
 
@@ -23,18 +24,116 @@
   width: 100%;
   height: auto;
   overflow: visible;
+  touch-action: pan-y;
+  cursor: default;
+}
+
+/* Weight legend above the diagram */
+
+.net-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px 15px;
+  margin-bottom: 10px;
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.net-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.net-legend-swatch {
+  width: 20px;
+  height: 0;
+  flex: none;
+  border-top: 2.5px solid var(--blue);
+  border-radius: 2px;
+}
+
+.net-legend-swatch--neg {
+  border-top-color: var(--danger);
+}
+
+.net-legend-weight {
+  width: 20px;
+  height: 5px;
+  flex: none;
+  border-radius: 2px;
+  background: linear-gradient(
+    to bottom,
+    transparent 0 26%,
+    var(--text-2) 26% 74%,
+    transparent 74% 100%
+  );
+}
+
+.net-legend-glow {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-soft);
+}
+
+/* Connections: width = |w| / max|w|, colour = sign of w */
+
+.net-edges {
+  animation: fadeIn 0.45s ease both;
 }
 
 .net-edge {
-  stroke: var(--net-edge);
-  stroke-width: 1;
-  transition: x1 0.4s var(--ease-out), y1 0.4s var(--ease-out), x2 0.4s var(--ease-out),
-    y2 0.4s var(--ease-out);
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+}
+
+.net-edge--pos {
+  stroke: var(--blue);
+}
+
+.net-edge--neg {
+  stroke: var(--danger);
+}
+
+.net-edge.is-dimmed {
+  stroke-opacity: 0.05 !important;
+}
+
+.net-edge.is-active {
+  stroke-opacity: 0.95 !important;
+}
+
+.net-edge-focus {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-width: 6;
+  stroke-linecap: round;
+  opacity: 0.24;
+  pointer-events: none;
+}
+
+.net-edge-focus--pos {
+  stroke: var(--blue);
+}
+
+.net-edge-focus--neg {
+  stroke: var(--danger);
+}
+
+/* Neurons: glow and dot size follow the probe's real activation */
+
+.net-nodes {
   animation: fadeIn 0.45s ease both;
 }
 
 .net-node {
-  animation: fadeIn 0.4s ease both;
   transition: transform 0.42s var(--ease-out);
 }
 
@@ -52,13 +151,18 @@
 
 .net-node-halo {
   fill: var(--node-color);
-  opacity: 0.14;
-  transition: r 0.3s ease;
 }
 
 .net-node-dot {
   fill: var(--node-color);
-  transition: r 0.3s ease;
+}
+
+.net-node-ring {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.72;
 }
 
 .diagram-labels {
@@ -70,13 +174,13 @@
 .diagram-label {
   position: absolute;
   top: 0;
-  transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
   text-align: center;
   white-space: nowrap;
+  transform: translateX(-50%);
 }
 
 .diagram-label-name {
@@ -91,6 +195,109 @@
   font-size: 10px;
   color: var(--text-3);
 }
+
+/* Probe summary, hint, and hover tooltip */
+
+.diagram-probe {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.diagram-probe-main {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.diagram-probe-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.diagram-probe-main .mono {
+  color: var(--text);
+  font-size: 11.5px;
+}
+
+.diagram-probe-output {
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.diagram-probe-output strong {
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.diagram-hint {
+  margin-top: 3px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
+.diagram-tip {
+  position: absolute;
+  z-index: 8;
+  width: 214px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: var(--shadow-float);
+  pointer-events: none;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.diagram-tip-title {
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--text);
+}
+
+.diagram-tip-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+}
+
+.diagram-tip-rows > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.diagram-tip-rows dt {
+  color: var(--text-3);
+}
+
+.diagram-tip-rows dd {
+  margin: 0;
+  color: var(--text);
+  font-size: 11px;
+}
+
+/* Layer controls */
 
 .arch-controls {
   display: flex;
@@ -294,7 +501,7 @@
 @media (max-width: 640px) {
   .diagram-stage {
     min-height: 0;
-    padding: 16px 8px 10px;
+    padding: 14px 8px 12px;
   }
 
   .layer-row {
@@ -348,7 +555,7 @@
   }
 
   .diagram-stage {
-    padding: 14px 6px 10px;
+    padding: 12px 6px 10px;
   }
 
   .diagram-label-name {

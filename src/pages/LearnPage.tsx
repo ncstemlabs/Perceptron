@@ -306,10 +306,11 @@ export function LearnPage() {
                 <Icon name="activity" size={15} />
               </span>
               <p>
-                <strong>The training engine runs in your browser.</strong> Forward pass,
-                backpropagation, and every parameter update use the real numbers shown in the
-                Laboratory. The decision-boundary shading in the data plot is computed from the
-                current model after each epoch.
+                <strong>The training engine and every visualisation run in your browser.</strong>{' '}
+                Forward pass, backpropagation, and every parameter update use real numbers. The
+                decision map shades P(class 1) on a 64 × 64 grid and draws the P = 0.5 contour
+                from the current model; the network diagram shows real weights and the probe
+                point's activations; the charts plot the measured history.
               </p>
             </div>
           </section>
@@ -327,7 +328,10 @@ export function LearnPage() {
               Perceptron reports two sets of metrics: training metrics on the examples used for
               learning, and test metrics on examples the network has never seen. The test split is
               one fifth of the generated points. A prediction counts as correct when the output
-              probability is at least 0.5 for class 1, or below 0.5 for class 0.
+              probability is at least 0.5 for class 1, or below 0.5 for class 0. In the decision
+              map, filled circles are training points and hollow rings are test points. Hover a
+              point to see its true class, the model's prediction, and the probability; click to
+              pin it as the probe shown in the network diagram.
             </p>
             <p>
               When training accuracy is high but test accuracy is much lower, the network has

@@ -64,11 +64,12 @@ export function LaboratoryPage() {
   return (
     <div className="container page lab-page">
       <header className="page-head">
-        <p className="eyebrow">Phase 2 · Training engine</p>
+        <p className="eyebrow">Phase 3 · Scientific visualisations</p>
         <h1 className="page-title">Laboratory</h1>
         <p className="page-lead">
-          Choose a dataset, shape the network, train it with real backpropagation, and read the
-          measured results. Use the section bar to jump straight to any step.
+          Choose a dataset, shape the network, and train it with real backpropagation. Watch the
+          decision boundary, live activations, and measured metrics change as it learns. Use the
+          section bar to jump straight to any step.
         </p>
       </header>
 

@@ -37,7 +37,7 @@ export function NetworkPanel() {
       </header>
 
       <div className="diagram-stage">
-        <NetworkDiagram architecture={architecture} />
+        <NetworkDiagram />
       </div>
 
       <div className="arch-controls">

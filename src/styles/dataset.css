@@ -1,4 +1,25 @@
-/* Dataset panel: selector, preview plot and controls */
+/* Dataset panel: decision map (heatmap, boundary, points) and dataset controls */
+
+.data-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 760px) 320px;
+  justify-content: center;
+  align-items: start;
+  gap: 24px;
+}
+
+.data-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.data-rail .control-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
 
 .dataset-picker {
   min-width: 0;
@@ -87,124 +108,6 @@
   min-width: 0;
 }
 
-.plot-card {
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  background: var(--plot-bg);
-}
-
-.plot-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-  padding: 11px 14px;
-  border-bottom: 1px solid var(--border);
-}
-
-.legend {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-}
-
-.legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--text-2);
-  white-space: nowrap;
-}
-
-.legend-dot {
-  width: 8px;
-  height: 8px;
-  flex: none;
-  border-radius: 50%;
-}
-
-.legend-dot--class0 {
-  background: var(--cyan);
-}
-
-.legend-dot--class1 {
-  background: var(--violet);
-}
-
-.plot-count {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--text-3);
-  white-space: nowrap;
-}
-
-.scatter {
-  width: 100%;
-  height: auto;
-}
-
-.scatter-field {
-  fill: transparent;
-  stroke: var(--plot-border);
-  stroke-width: 1;
-}
-
-.scatter-gridline {
-  stroke: var(--plot-grid);
-  stroke-width: 1;
-}
-
-.scatter-gridline--zero {
-  stroke: var(--plot-zero);
-}
-
-.boundary-layer {
-  pointer-events: none;
-}
-
-.boundary-cell--0 {
-  fill: var(--cyan);
-}
-
-.boundary-cell--1 {
-  fill: var(--violet);
-}
-
-.scatter-points {
-  animation: fadeIn 0.35s ease both;
-}
-
-.scatter-point {
-  fill-opacity: 0.92;
-  stroke: var(--plot-bg);
-  stroke-width: 0.6;
-}
-
-.scatter-point--0 {
-  fill: var(--cyan);
-}
-
-.scatter-point--1 {
-  fill: var(--violet);
-}
-
-.scatter-ticks text {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  fill: var(--plot-tick);
-}
-
-.scatter-ticks .scatter-axis-name {
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  fill: var(--text-2);
-}
-
 .control-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -232,7 +135,409 @@
   color: var(--text-2);
 }
 
+/* Plot card */
+
+.plot-card {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--plot-bg);
+}
+
+.decision-card {
+  width: 100%;
+  min-width: 0;
+}
+
+.plot-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.plot-bar--decision {
+  align-items: flex-start;
+  padding: 11px 16px;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 13px;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+}
+
+.legend-dot--class0 {
+  background: var(--cyan);
+}
+
+.legend-dot--class1 {
+  background: var(--violet);
+}
+
+.legend-divider {
+  width: 1px;
+  height: 12px;
+  flex: none;
+  background: var(--border-strong);
+}
+
+.legend-shape {
+  flex: none;
+  border-radius: 50%;
+}
+
+.legend-shape--train {
+  width: 8px;
+  height: 8px;
+  background: var(--text-2);
+}
+
+.legend-shape--test {
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--text-2);
+  background: transparent;
+}
+
+.legend-boundary {
+  width: 16px;
+  height: 0;
+  flex: none;
+  border-top: 2px solid var(--text);
+  border-radius: 2px;
+  opacity: 0.85;
+}
+
+.plot-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+/* Decision map stage: canvas heatmap under an SVG overlay */
+
+.decision-stage {
+  position: relative;
+  touch-action: pan-y;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.decision-canvas {
+  position: absolute;
+  display: block;
+  border-radius: 9px;
+  background: var(--plot-bg);
+  pointer-events: none;
+}
+
+.decision-svg {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.scatter {
+  width: 100%;
+  height: auto;
+}
+
+.scatter-field {
+  fill: transparent;
+  stroke: var(--plot-border);
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+.scatter-gridline {
+  stroke: var(--plot-grid);
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+.scatter-gridline--zero {
+  stroke: var(--plot-zero);
+}
+
+.decision-boundary {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.scatter-points {
+  animation: fadeIn 0.35s ease both;
+  pointer-events: none;
+}
+
+.plot-point {
+  pointer-events: none;
+}
+
+/* Training points: filled class colour with a thin plot-coloured edge. */
+.plot-point--train.plot-point--class0 {
+  fill: var(--cyan);
+  stroke: var(--plot-bg);
+  stroke-width: 0.8;
+}
+
+.plot-point--train.plot-point--class1 {
+  fill: var(--violet);
+  stroke: var(--plot-bg);
+  stroke-width: 0.8;
+}
+
+/* Test points: hollow rings in the class colour. */
+.plot-point--test {
+  fill: var(--plot-bg);
+  stroke-width: 2;
+}
+
+.plot-point--test.plot-point--class0 {
+  stroke: var(--cyan);
+}
+
+.plot-point--test.plot-point--class1 {
+  stroke: var(--violet);
+}
+
+.plot-point.is-pinned {
+  stroke-width: 2.8;
+}
+
+.plot-probe-ring {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.3;
+  opacity: 0.62;
+  pointer-events: none;
+}
+
+.plot-pin-ring {
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 1;
+  stroke-dasharray: 2.4 2;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.scatter-ticks text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--plot-tick);
+}
+
+.scatter-ticks .scatter-axis-name {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  fill: var(--text-2);
+}
+
+/* Point / region tooltip (px inside the stage, clamped in JS) */
+
+.plot-tip {
+  position: absolute;
+  z-index: 6;
+  width: 196px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: var(--shadow-float);
+  pointer-events: none;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+.plot-tip-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--text);
+}
+
+.plot-tip-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+}
+
+.plot-tip-rows > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.plot-tip-rows dt {
+  color: var(--text-3);
+}
+
+.plot-tip-rows dd {
+  margin: 0;
+  color: var(--text);
+  font-size: 11px;
+}
+
+.plot-tip-verdict {
+  margin-top: 7px;
+  font-size: 11px;
+  font-weight: 550;
+}
+
+.plot-tip-verdict.is-correct {
+  color: var(--mint);
+}
+
+.plot-tip-verdict.is-wrong {
+  color: var(--danger);
+}
+
+.plot-tip-note {
+  margin-top: 7px;
+  font-size: 10.5px;
+  color: var(--text-3);
+}
+
+/* Probe inspector under the map */
+
+.decision-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 11px 16px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.inspector-main {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.inspector-probe {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.inspector-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 560;
+  color: var(--text);
+}
+
+.inspector-pin {
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 10px;
+  font-weight: 560;
+}
+
+.inspector-detail {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.inspector-detail .mono {
+  color: var(--text);
+  font-size: 11.5px;
+}
+
+.inspector-verdict {
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  font-size: 10.5px;
+  font-weight: 560;
+}
+
+.inspector-verdict.is-correct {
+  background: var(--mint-soft);
+  color: var(--mint);
+}
+
+.inspector-verdict.is-wrong {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.inspector-hint {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
+@media (max-width: 1220px) {
+  .data-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .decision-card,
+  .data-rail {
+    width: 100%;
+    max-width: 760px;
+    margin-inline: auto;
+  }
+
+  .data-rail .control-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 20px;
+  }
+}
+
 @media (max-width: 640px) {
+  .data-layout {
+    gap: 18px;
+  }
+
   .dataset-grid {
     gap: 8px;
   }
@@ -252,8 +557,29 @@
     font-size: 12.5px;
   }
 
-  .control-grid {
+  .data-rail .control-grid {
     gap: 12px 14px;
+  }
+
+  .plot-bar--decision {
+    padding: 10px 12px;
+  }
+
+  .decision-inspector {
+    padding: 10px 12px 11px;
+  }
+
+  .inspector-detail {
+    white-space: normal;
+  }
+
+  /* The map scales down with its 640-unit viewBox; larger tick text keeps it readable. */
+  .scatter-ticks text {
+    font-size: 18px;
+  }
+
+  .scatter-ticks .scatter-axis-name {
+    font-size: 18px;
   }
 }
 

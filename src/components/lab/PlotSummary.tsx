@@ -1,16 +1,22 @@
-import { countByClass, type DatasetSample } from '../../datasets';
-import { useTraining } from '../../state/labState';
+import { usePlot } from '../../state/labState';
 
 /**
- * Point counts and the train/test split. Kept in its own component so the
- * dataset panel does not re-render on every training frame.
+ * Point counts and the train/test split. It reads PlotContext, so it never
+ * re-renders while training runs.
  */
-export function PlotSummary({ samples }: { samples: DatasetSample[] }) {
-  const { trainData, testData } = useTraining();
-  const counts = countByClass(samples);
+export function PlotSummary() {
+  const { points } = usePlot();
+  let train = 0;
+  let test = 0;
+  let zero = 0;
+  for (const point of points) {
+    if (point.split === 'train') train += 1;
+    else test += 1;
+    if (point.sample.label === 0) zero += 1;
+  }
   return (
     <span className="plot-count">
-      {counts.zero} + {counts.one} pts · {trainData.length} train · {testData.length} test
+      {zero} + {points.length - zero} pts · {train} train · {test} test
     </span>
   );
 }

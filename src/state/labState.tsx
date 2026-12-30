@@ -9,6 +9,7 @@ import {
   useState,
   type Dispatch,
   type ReactNode,
+  type SetStateAction,
 } from 'react';
 import { generateDataset, type DatasetSample } from '../datasets';
 import { DEFAULT_TEST_FRACTION, splitTrainTest, type Network } from '../engine';
@@ -29,6 +30,16 @@ export {
 export type { LabAction, LabPreset, LabState } from './labReducer';
 export type { MetricPoint, TrainingSnapshot, TrainingStatus } from './trainingController';
 
+/** One plotted dataset point, tagged with its train/test split and position. */
+export interface PlotPoint {
+  sample: DatasetSample;
+  split: 'train' | 'test';
+  /** 1-based position within its split. */
+  index: number;
+  /** Stable identifier within the current dataset: `train-3`, `test-1`, … */
+  key: string;
+}
+
 interface LabContextValue {
   state: LabState;
   dispatch: Dispatch<LabAction>;
@@ -48,16 +59,38 @@ interface TrainingContextValue {
   restartWithNewWeights: () => void;
 }
 
+interface PlotContextValue {
+  /** Every generated point with its split; stable while the dataset is unchanged. */
+  points: PlotPoint[];
+  /** First test point: the network probe when nothing is hovered or pinned. */
+  defaultProbe: PlotPoint | null;
+}
+
+interface ProbeContextValue {
+  /** Hovered point, else pinned point, else the default test point. */
+  probe: PlotPoint | null;
+  pinnedProbe: PlotPoint | null;
+  hoverProbe: PlotPoint | null;
+  setHoverProbe: Dispatch<SetStateAction<PlotPoint | null>>;
+  setPinnedProbe: Dispatch<SetStateAction<PlotPoint | null>>;
+}
+
 const LabContext = createContext<LabContextValue | null>(null);
 const TrainingContext = createContext<TrainingContextValue | null>(null);
+const PlotContext = createContext<PlotContextValue | null>(null);
+const ProbeContext = createContext<ProbeContextValue | null>(null);
 
 /** Frames a full run is spread over, so fast networks stay visible and pausable. */
 const RUN_FRAMES = 120;
 
 /**
- * Holds the Laboratory configuration and the training session for the whole
- * app, so choices, weights, and metrics survive moving between Laboratory,
- * Experiments, and Learn.
+ * Holds the Laboratory configuration, training session, plot points, and
+ * point probe for the whole app, so choices, weights, and metrics survive
+ * moving between Laboratory, Experiments, and Learn.
+ *
+ * Contexts are split so presentational concerns stay cheap: hovering a point
+ * only updates ProbeContext, plot points stay stable through training, and
+ * training snapshots only re-render panels that show metrics.
  */
 export function LabProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(labReducer, null, createInitialLabState);
@@ -159,6 +192,32 @@ export function LabProvider({ children }: { children: ReactNode }) {
     kick();
   }, [controller, kick, publish]);
 
+  // Plot points: training points first, then test points, all real split members.
+  const points = useMemo<PlotPoint[]>(() => {
+    const list: PlotPoint[] = [];
+    split.train.forEach((sample, position) => {
+      list.push({ sample, split: 'train', index: position + 1, key: `train-${position + 1}` });
+    });
+    split.test.forEach((sample, position) => {
+      list.push({ sample, split: 'test', index: position + 1, key: `test-${position + 1}` });
+    });
+    return list;
+  }, [split]);
+
+  const defaultProbe = useMemo(
+    () => points.find((point) => point.split === 'test') ?? points[0] ?? null,
+    [points],
+  );
+
+  const [pinnedProbe, setPinnedProbe] = useState<PlotPoint | null>(null);
+  const [hoverProbe, setHoverProbe] = useState<PlotPoint | null>(null);
+
+  // A new dataset invalidates both hover and pin.
+  useEffect(() => {
+    setPinnedProbe(null);
+    setHoverProbe(null);
+  }, [points]);
+
   const labValue = useMemo(() => ({ state, dispatch }), [state]);
   const trainingValue = useMemo<TrainingContextValue>(
     () => ({
@@ -185,10 +244,33 @@ export function LabProvider({ children }: { children: ReactNode }) {
       restartWithNewWeights,
     ],
   );
+  const plotValue = useMemo<PlotContextValue>(
+    () => ({ points, defaultProbe }),
+    [points, defaultProbe],
+  );
+
+  // Ignore a hover or pin left over from the previous dataset for one render.
+  const validPinned = pinnedProbe && points.includes(pinnedProbe) ? pinnedProbe : null;
+  const validHover = hoverProbe && points.includes(hoverProbe) ? hoverProbe : null;
+  const probe = validHover ?? validPinned ?? defaultProbe;
+  const probeValue = useMemo<ProbeContextValue>(
+    () => ({
+      probe,
+      pinnedProbe: validPinned,
+      hoverProbe: validHover,
+      setHoverProbe,
+      setPinnedProbe,
+    }),
+    [probe, validPinned, validHover],
+  );
 
   return (
     <LabContext.Provider value={labValue}>
-      <TrainingContext.Provider value={trainingValue}>{children}</TrainingContext.Provider>
+      <TrainingContext.Provider value={trainingValue}>
+        <PlotContext.Provider value={plotValue}>
+          <ProbeContext.Provider value={probeValue}>{children}</ProbeContext.Provider>
+        </PlotContext.Provider>
+      </TrainingContext.Provider>
     </LabContext.Provider>
   );
 }
@@ -205,6 +287,22 @@ export function useTraining(): TrainingContextValue {
   const value = useContext(TrainingContext);
   if (!value) {
     throw new Error('useTraining must be used inside <LabProvider>.');
+  }
+  return value;
+}
+
+export function usePlot(): PlotContextValue {
+  const value = useContext(PlotContext);
+  if (!value) {
+    throw new Error('usePlot must be used inside <LabProvider>.');
+  }
+  return value;
+}
+
+export function useProbe(): ProbeContextValue {
+  const value = useContext(ProbeContext);
+  if (!value) {
+    throw new Error('useProbe must be used inside <LabProvider>.');
   }
   return value;
 }

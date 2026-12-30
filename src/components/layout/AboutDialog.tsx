@@ -55,13 +55,14 @@ export function AboutDialog({ open, onClose }: AboutDialogProps) {
           <Icon name="close" size={18} />
         </button>
 
-        <p className="eyebrow">About · Phase 2</p>
+        <p className="eyebrow">About · Phase 3</p>
         <h2 id="about-title" className="dialog-title">
           Perceptron
         </h2>
         <p className="dialog-lead">
           An interactive machine learning laboratory that runs entirely in your browser. Choose a
-          dataset, build a neural network, train it with real backpropagation, and watch it learn.
+          dataset, build a neural network, train it with real backpropagation, and watch the
+          boundary, activations, and metrics change as it learns.
         </p>
 
         <section className="dialog-section" aria-label="Build status">
@@ -75,7 +76,9 @@ export function AboutDialog({ open, onClose }: AboutDialogProps) {
                 <strong>Datasets — available</strong>
                 <span>
                   Four real 2D datasets, generated locally from a seeded random number generator.
-                  Change the sample count, noise, or seed and the preview updates at once.
+                  Change the sample count, noise, or seed and the decision map updates at once.
+                  Training points are filled circles and test points are hollow rings; hover or
+                  click any point to inspect its label, split, and the model's prediction.
                 </span>
               </div>
             </li>
@@ -86,8 +89,10 @@ export function AboutDialog({ open, onClose }: AboutDialogProps) {
               <div>
                 <strong>Architecture — available</strong>
                 <span>
-                  Add or remove hidden layers, tune neurons per layer, and read the exact
-                  trainable-parameter count for the network you build.
+                  Add or remove hidden layers and tune neurons per layer. The diagram draws every
+                  connection with its real weight — thickness for size, colour for sign — and
+                  shows the activations of a probe point. Hover or tap a neuron or connection for
+                  exact values.
                 </span>
               </div>
             </li>
@@ -104,6 +109,19 @@ export function AboutDialog({ open, onClose }: AboutDialogProps) {
                 </span>
               </div>
             </li>
+            <li>
+              <span className="dialog-mark dialog-mark--ready" aria-hidden="true">
+                <Icon name="check" size={13} strokeWidth={2.2} />
+              </span>
+              <div>
+                <strong>Visualisations — available</strong>
+                <span>
+                  The decision map shades the network's real P(class 1) output on a 64 × 64 grid,
+                  draws the P = 0.5 boundary, and shows the predicted region under the pointer.
+                  Loss and accuracy charts plot the measured history with hover readouts.
+                </span>
+              </div>
+            </li>
           </ul>
         </section>
 
@@ -111,8 +129,9 @@ export function AboutDialog({ open, onClose }: AboutDialogProps) {
           Datasets are deterministic for a given seed, sample count, and noise level. Weights are
           deterministic for a given initialisation seed, so Reset restores the exact starting
           model and Restart draws a new seed. Changing the dataset, sample count, noise, seed,
-          hidden layers, or activation resets the model. Every calculation happens on this
-          device; the app sends no data anywhere.
+          hidden layers, or activation resets the model. The decision map, network diagram, and
+          charts all read the live model and dataset; nothing shown is decorative. Every
+          calculation happens on this device; the app sends no data anywhere.
         </p>
       </div>
     </dialog>

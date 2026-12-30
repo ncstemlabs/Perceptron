@@ -1,31 +1,21 @@
 import { useTraining, type TrainingStatus } from '../../state/labState';
 import { analyticsBadge } from '../../state/trainingStatus';
 import { StatusBadge } from '../ui/StatusBadge';
-import { LossChart } from './LossChart';
+import { formatAccuracy, formatLoss, formatPercentTick } from './format';
+import { MetricChart, type ChartSeries } from './MetricChart';
 
-function formatLoss(value: number | null): string {
-  if (value === null || !Number.isFinite(value)) {
-    return '—';
-  }
-  const magnitude = Math.abs(value);
-  if (magnitude === 0) {
-    return '0.0000';
-  }
-  if (magnitude < 0.0001) {
-    // Keep very small losses readable instead of rounding them to 0.0000.
-    return value.toExponential(2);
-  }
-  if (magnitude >= 10) {
-    return value.toFixed(2);
-  }
-  return value.toFixed(4);
-}
+const LOSS_SERIES: readonly [ChartSeries, ChartSeries] = [
+  { key: 'trainLoss', label: 'Train', tone: 'train' },
+  { key: 'testLoss', label: 'Test', tone: 'test' },
+];
 
-function formatAccuracy(value: number | null): string {
-  if (value === null || !Number.isFinite(value)) {
-    return '—';
-  }
-  return `${(value * 100).toFixed(1)}%`;
+const ACCURACY_SERIES: readonly [ChartSeries, ChartSeries] = [
+  { key: 'trainAccuracy', label: 'Train', tone: 'train' },
+  { key: 'testAccuracy', label: 'Test', tone: 'test' },
+];
+
+function formatLossTick(value: number): string {
+  return String(Number(value.toFixed(3)));
 }
 
 function describeModel(status: TrainingStatus, epoch: number): string {
@@ -77,26 +67,27 @@ export function AnalyticsPanel() {
         <StatusBadge tone={badge.tone}>{badge.label}</StatusBadge>
       </header>
 
-      <div className="chart-card">
-        <div className="chart-head">
-          <div>
-            <p className="chart-title">Loss</p>
-            <p className="chart-sub">Train and test loss by epoch</p>
-          </div>
-          <div className="chart-legend">
-            <span className="legend-item">
-              <span className="legend-dot legend-dot--train" aria-hidden="true" />
-              Train
-              <span className="legend-value">{formatLoss(latest ? latest.trainLoss : null)}</span>
-            </span>
-            <span className="legend-item">
-              <span className="legend-dot legend-dot--test" aria-hidden="true" />
-              Test
-              <span className="legend-value">{formatLoss(latest ? latest.testLoss : null)}</span>
-            </span>
-          </div>
-        </div>
-        <LossChart history={snapshot.history} />
+      <div className="charts-grid">
+        <MetricChart
+          title="Loss"
+          subtitle="Binary cross-entropy on train and test sets by epoch"
+          history={snapshot.history}
+          series={LOSS_SERIES}
+          scaleKind="loss"
+          formatValue={formatLoss}
+          formatTick={formatLossTick}
+          emptyCopy="Start training to plot real train and test loss at every epoch."
+        />
+        <MetricChart
+          title="Accuracy"
+          subtitle="Share of correctly classified points by epoch"
+          history={snapshot.history}
+          series={ACCURACY_SERIES}
+          scaleKind="accuracy"
+          formatValue={formatAccuracy}
+          formatTick={formatPercentTick}
+          emptyCopy="Start training to plot real train and test accuracy at every epoch."
+        />
       </div>
 
       <dl className="metric-grid">
