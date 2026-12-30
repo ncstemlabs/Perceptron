@@ -16,6 +16,7 @@ const SECTIONS = [
 ] as const;
 
 type SectionId = (typeof SECTIONS)[number]['id'];
+type JumpTarget = SectionId | 'start';
 
 const SECTION_TITLES: Record<SectionId, string> = {
   'neural-network': 'What is a neural network?',
@@ -31,7 +32,87 @@ const SECTION_TITLES: Record<SectionId, string> = {
   overfitting: 'Overfitting',
 };
 
-function jumpToSection(id: SectionId) {
+const GLOSSARY: ReadonlyArray<{ term: string; meaning: string }> = [
+  {
+    term: 'Model (or network)',
+    meaning: 'the thing that makes the guesses. Here it is a small web of numbers.',
+  },
+  {
+    term: 'Neuron',
+    meaning:
+      'one small unit inside the network. It multiplies each input by a weight, adds them up with a bias, and passes the result through an activation function.',
+  },
+  {
+    term: 'Class',
+    meaning: 'one of the two kinds of dot. Class 1 is violet and class 0 is cyan.',
+  },
+  {
+    term: 'Weight',
+    meaning: 'how strongly one neuron listens to another. A big weight means a big influence.',
+  },
+  {
+    term: 'Bias',
+    meaning: 'a starting level added inside a neuron, so it can react even when its inputs are zero.',
+  },
+  {
+    term: 'Hidden layer',
+    meaning:
+      'neurons between the input and the output. Hidden layers let the decision boundary bend instead of staying a straight line.',
+  },
+  {
+    term: 'Activation function',
+    meaning:
+      'the rule a neuron uses to decide what to pass on. ReLU blocks negative values and passes positive ones; Tanh and Sigmoid squash values into a small range.',
+  },
+  {
+    term: 'Batch size',
+    meaning:
+      'how many training dots the model looks at before each correction. Small batches correct often but noisily; large batches correct less often and more smoothly.',
+  },
+  {
+    term: 'Samples',
+    meaning: 'the number of dots in the square. More dots give the model more examples to learn from.',
+  },
+  {
+    term: 'Noise',
+    meaning:
+      'how far the dots stray from the clean pattern. More noise makes the true boundary harder to find.',
+  },
+  {
+    term: 'Forward pass',
+    meaning: 'dots go in, a probability comes out.',
+  },
+  {
+    term: 'Loss',
+    meaning: 'one number that says how wrong the current guesses are. Lower is better.',
+  },
+  {
+    term: 'Epoch',
+    meaning:
+      'one complete pass through the training points. “Train for 200 epochs” means 200 such passes.',
+  },
+  {
+    term: 'Learning rate',
+    meaning:
+      'the size of each correction. Too small and learning is slow; too big and the model overshoots.',
+  },
+  {
+    term: 'Training / test set',
+    meaning:
+      'practice questions and unseen exam questions. Only the training set changes the weights; the test set shows whether the model generalises.',
+  },
+  {
+    term: 'Overfitting',
+    meaning:
+      'memorising the training dots, noise and all, instead of the pattern. Training scores look great while test scores lag behind.',
+  },
+  {
+    term: 'Decision boundary',
+    meaning: 'the line where the model is equally unsure between the two classes.',
+  },
+];
+
+function jumpToSection(id: JumpTarget) {
   const target = document.getElementById(`learn-${id}`);
   const heading = document.getElementById(`learn-${id}-heading`);
   if (!target) return;
@@ -124,9 +205,11 @@ export function LearnPage() {
         <p className="eyebrow">Learn</p>
         <h1 className="page-title">The ideas behind the Laboratory.</h1>
         <p className="page-lead">
-          Eleven short lessons on how a neural network in this laboratory is built, trained, and
-          evaluated. Every formula matches the engine that runs your models, every symbol is
-          explained, and each lesson points to where the idea appears in the app.
+          New to neural networks? Start with the five-minute tour below: no maths or code
+          needed. After that, eleven short lessons explain how a network in this laboratory is
+          built, trained, and evaluated. Every formula matches the engine that runs your
+          models, every symbol is explained, and each lesson points to where the idea appears
+          in the app.
         </p>
       </header>
 
@@ -134,6 +217,12 @@ export function LearnPage() {
         <aside className="learn-toc" aria-label="On this page">
           <p className="toc-title">On this page</p>
           <ol className="toc-list">
+            <li>
+              <button type="button" className="toc-link" onClick={() => jumpToSection('start')}>
+                <span className="toc-num">00</span>
+                Start here
+              </button>
+            </li>
             {SECTIONS.map((section, index) => (
               <li key={section.id}>
                 <button type="button" className="toc-link" onClick={() => jumpToSection(section.id)}>
@@ -146,6 +235,135 @@ export function LearnPage() {
         </aside>
 
         <article className="learn-article">
+          <section
+            id="learn-start"
+            className="panel learn-section learn-start"
+            aria-labelledby="learn-start-heading"
+          >
+            <p className="eyebrow">Start here · 5-minute tour</p>
+            <h2 id="learn-start-heading" tabIndex={-1} className="learn-title">
+              New here? Learn what this is by doing it.
+            </h2>
+            <p>
+              Perceptron is a hands-on playground for one idea: a computer can learn from
+              examples. You need no maths and no code to begin. In five minutes you will train
+              a tiny model and watch it change its mind.
+            </p>
+            <p>
+              <strong>The job.</strong> The square in the Laboratory holds dots of two colours:
+              violet and cyan. The model is a small web of numbers called a{' '}
+              <strong>neural network</strong>. Its job is to guess the colour that belongs at
+              every spot on the square. At first it guesses at random, because its numbers
+              start random. <strong>Training</strong> shows it labelled dots, measures how wrong
+              its guesses are, and nudges the numbers until the guesses improve. The line it
+              learns to draw between the colours is the <strong>decision boundary</strong>.
+            </p>
+            <ol className="learn-steps">
+              <li>
+                <span className="step-num" aria-hidden="true">1</span>
+                <div>
+                  <strong>Look at the square.</strong>
+                  <p>
+                    <a href="#/laboratory">Open the Laboratory.</a> Filled dots are{' '}
+                    <strong>training points</strong>: examples the model learns from. Hollow
+                    rings are <strong>test points</strong>, kept aside like exam questions the
+                    model has never seen. The shading shows what the model currently guesses at
+                    each spot, and the line where it is exactly 50% sure is the decision
+                    boundary. Before training, the guesses are random.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span className="step-num" aria-hidden="true">2</span>
+                <div>
+                  <strong>Press Start.</strong>
+                  <p>
+                    The Training panel is step 03 on the page. Press{' '}
+                    <strong>Start training</strong> and let the default run finish: 200{' '}
+                    <strong>epochs</strong>, which means 200 full passes through the training
+                    points. Watch the shading and the boundary move. In{' '}
+                    <strong>Analytics</strong>, the loss curves show how wrong the model is
+                    (lower is better) and the accuracy curves show the share of correct answers.
+                    When the run stops, read the two accuracy tiles: training and test. With the
+                    default dataset, both should reach 100%. Good scores on both mean the model
+                    learned the pattern, not only the examples.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span className="step-num" aria-hidden="true">3</span>
+                <div>
+                  <strong>Poke at it.</strong>
+                  <p>
+                    Hover or tap any dot to inspect it: its coordinates, its true colour, and
+                    what the model predicted. In the network diagram, hover a neuron or a
+                    connection to see the real numbers behind a guess. Then press{' '}
+                    <strong>Reset</strong>: the model returns to its exact starting numbers,
+                    and <strong>Start training</strong> trains it again. Press{' '}
+                    <strong>Restart</strong> instead to begin from new random numbers.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span className="step-num" aria-hidden="true">4</span>
+                <div>
+                  <strong>Watch one model fail where another succeeds.</strong>
+                  <p>
+                    Open <a href="#/experiments">Experiments</a>, choose{' '}
+                    <strong>Experiment 02 — The XOR Problem</strong>, and press{' '}
+                    <strong>Open in Model comparison</strong>. On the Model comparison page,
+                    press <strong>Compare models</strong>. Model A has no hidden layer, so it
+                    can only draw a straight line through the square. Model B has two hidden
+                    layers. Both train on the same dots and are tested on the same unseen dots.
+                    Read the verdict: the straight line fails, and the deeper model scores far
+                    higher. This is why neural networks have hidden layers.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span className="step-num" aria-hidden="true">5</span>
+                <div>
+                  <strong>Change one thing.</strong>
+                  <p>
+                    Return to the <a href="#/laboratory">Laboratory</a>, pick a different
+                    dataset (XOR, Circles, or Spiral), add a hidden layer, or drag the learning
+                    rate. Press <strong>Reset</strong>, then <strong>Start training</strong>, so
+                    the comparison is fair. Change one control at a time and watch what happens to
+                    the boundary, the loss, and the gap between training and test accuracy. That
+                    habit is the whole method of this lab.
+                  </p>
+                </div>
+              </li>
+            </ol>
+            <div className="learn-vars-block">
+              <p className="learn-vars-label">Words you will hear</p>
+              <dl className="learn-vars learn-glossary">
+                {GLOSSARY.map((item) => (
+                  <div key={item.term} className="learn-var">
+                    <dt>
+                      <span className="formula-math">{item.term}</span>
+                    </dt>
+                    <dd>{item.meaning}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <p>
+              Everything here is calculated live in your browser from real data: there are no
+              recorded demos and no prewritten results. When a word stops making sense, the
+              eleven short lessons below explain it with equations, define every symbol, and
+              link back to where it happens in the app.
+            </p>
+            <div className="learn-start-actions">
+              <a className="btn btn--primary" href="#/laboratory">
+                Open the Laboratory
+              </a>
+              <a className="btn btn--secondary" href="#/experiments">
+                Browse the experiments
+              </a>
+            </div>
+          </section>
+
           <LearnSection id="neural-network" num="01">
             <p>
               A neural network is a function with adjustable numbers. In this laboratory it

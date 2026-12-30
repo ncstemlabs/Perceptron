@@ -1,4 +1,23 @@
-/* Laboratory page: section jump bar and workspace grid */
+/* Laboratory page: beginner tutorial link, section jump bar and workspace grid */
+
+.lab-start {
+  margin-top: 12px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.lab-start a {
+  color: var(--blue);
+  font-weight: 550;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color 0.16s ease;
+}
+
+.lab-start a:hover {
+  color: var(--text);
+}
 
 .lab-nav {
   display: flex;

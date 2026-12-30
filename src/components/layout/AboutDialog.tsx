@@ -144,7 +144,9 @@ export function AboutDialog({ open, onClose }: AboutDialogProps) {
               <div>
                 <strong>Learn — available</strong>
                 <span>
-                  Eleven short lessons explain neurons, weights and biases, forward propagation,
+                  A five-minute beginner tutorial walks you through the Laboratory, Model
+                  comparison, and the words you will hear. Then eleven short lessons explain
+                  neurons, weights and biases, forward propagation,
                   activation and loss functions, gradient descent, backpropagation, the learning
                   rate, training versus testing, and overfitting. Every variable is defined, and
                   each lesson links to where the idea appears in the Laboratory.

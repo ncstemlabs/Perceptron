@@ -6,6 +6,44 @@ Everything runs locally: no backend, no accounts, no external services, and no n
 
 Live: <https://perceptron-sim.vercel.app>
 
+## Start here: a five-minute tutorial for beginners
+
+**What is this?** Perceptron is a hands-on lab where you watch a neural network learn. A neural network is a computer program that learns from examples instead of following fixed rules. You do not need maths or programming to use this app. Everything runs in your browser, and nothing is pre-recorded.
+
+**The job it shows.** The main screen holds a square filled with dots of two colours. The app builds a small neural network — a web of numbers — and asks it to guess the colour that belongs at every spot in the square. At first the guesses are random. Then the app shows the network labelled examples, measures how wrong its guesses are, and changes its numbers a little. After many rounds, the network draws a line between the colours: the **decision boundary**. That loop — guess, measure the error, adjust — is what "training a neural network" means everywhere, from this lab to large AI systems.
+
+**Your first five minutes** (the same tour is the first card on the [Learn](https://perceptron-sim.vercel.app/#/learn) page in the app):
+
+1. **Look at the square.** Open the [Laboratory](https://perceptron-sim.vercel.app/#/laboratory) (or the Laboratory tab in a local copy). Filled dots are **training points**: examples the model learns from. Hollow rings are **test points**: unseen exam questions, kept aside. The shading shows what the model currently guesses at each spot, and the line where it is exactly 50% sure is the decision boundary. Before training, the guesses are random.
+2. **Press Start training** in the Training panel (step 03 on the page). One full pass through the training points is an **epoch**; the default run is 200 epochs and takes a few seconds. Watch the shading and the boundary move. In **Analytics**, the loss curves show how wrong the model is (lower is better) and the accuracy curves show the share of correct answers. When the run stops, read the two accuracy tiles: training and test. With the default dataset, both should reach 100%.
+3. **Poke at it.** Hover or tap a dot to inspect it: its coordinates, its true colour, and the model's prediction. In the network diagram, hover a neuron or a connection to read the real numbers behind a guess. Press **Reset** to return to the exact starting numbers (**Start training** then trains it again), or **Restart** to begin from new random numbers.
+4. **Watch one model fail and another succeed.** Open **Experiments → Experiment 02 — The XOR Problem → Open in Model comparison**, then press **Compare models** on the Model comparison page. Model A has no hidden layer, so it can only draw a straight line. Model B has two hidden layers. Both train on the same dots and are tested on the same unseen dots. The straight-line model fails; the deeper model scores far higher. This is why neural networks have hidden layers.
+5. **Change one thing.** Back in the Laboratory, pick a different dataset (XOR, Circles, or Spiral), add a hidden layer, or drag the learning rate. Press **Reset**, then **Start training**, so the comparison is fair. Change one control at a time and watch the boundary, the loss, and the gap between training and test accuracy.
+
+**Words you will hear**
+
+| Word | What it means |
+| --- | --- |
+| Model (or network) | The thing that makes the guesses. Here: a small web of numbers. |
+| Neuron | One small unit inside the network. It multiplies each input by a weight, adds them up with a bias, and passes the result through an activation function. |
+| Class | One of the two kinds of dot. Class 1 is violet, class 0 is cyan. |
+| Weight | How strongly one neuron listens to another. A big weight means a big influence. |
+| Bias | A starting level added inside a neuron, so it can react even when its inputs are zero. |
+| Hidden layer | Neurons between the input and the output. Hidden layers let the decision boundary bend instead of staying a straight line. |
+| Activation function | The rule a neuron uses to decide what to pass on. ReLU blocks negative values and passes positive ones; Tanh and Sigmoid squash values into a small range. |
+| Batch size | How many training dots the model looks at before each correction. Small batches correct often but noisily; large batches correct less often and more smoothly. |
+| Samples | The number of dots in the square. More dots give the model more examples to learn from. |
+| Noise | How far the dots stray from the clean pattern. More noise makes the true boundary harder to find. |
+| Forward pass | Dots go in, a probability comes out. |
+| Loss | One number that says how wrong the current guesses are. Lower is better. |
+| Epoch | One complete pass through the training points. "Train for 200 epochs" means 200 such passes. |
+| Learning rate | The size of each correction. Too small and learning is slow; too big and the model overshoots. |
+| Training set / test set | Practice questions and unseen exam questions. Only the training set changes the weights; the test set shows whether the model generalises. |
+| Overfitting | Memorising the training dots, noise and all, instead of the pattern. Training scores look great while test scores lag behind. |
+| Decision boundary | The line where the model is equally unsure between the two classes. |
+
+**Where to go next.** Open **Learn** in the app for the same tutorial, then eleven short lessons that explain each idea with equations and link back to the Laboratory. The rest of this README is the technical reference: features, architecture, maths, how training works, how to run the project, experiments, tests, and known limitations.
+
 > Naming note: the repository, live app, and previous phases use the name **Perceptron**. The Phase 4 brief calls the same application *Nodal*; both names refer to this codebase.
 
 ## What Perceptron is
@@ -28,7 +66,7 @@ It is deliberately a small, transparent laboratory rather than a general machine
 | **Laboratory** | Decision map (64 × 64 heatmap of the model's real P(class 1), P = 0.5 boundary, filled training points, hollow test points, hover/click probe, live region readout, point inspector), interactive network diagram (real weights and probe activations; hover/tap tooltips), loss and accuracy charts (train vs test, numeric tooltips), training controls (Start, Pause, Resume, 1 epoch, Reset, Restart), dataset controls (4 datasets, samples, noise, regenerate), architecture builder, learning rate, batch size, epochs, hidden activation |
 | **Experiments** | Six guided studies — Linear Classification, The XOR Problem, Learning Curves, Activation Functions, Network Complexity, Overfitting. Each has a scientific objective, a fixed dataset with an editable starting configuration, observation notes, and reflection questions. Run in Laboratory (loads the preset and starts training), Load without starting, or Open in Model comparison |
 | **Model comparison** | Two fully editable model configurations trained on one shared dataset and one shared stratified split. Shows architecture, parameters, loss, accuracy, train–test gap, a verdict based only on measured numbers, and both decision boundaries side by side. A model with no hidden layers is allowed here as a linear baseline. Progress bars, Cancel, warnings, empty state |
-| **Learn** | Eleven short lessons: what a neural network is, what a neuron is, weights and biases, forward propagation, activation functions, loss functions, gradient descent, backpropagation, learning rate, training versus testing, and overfitting. Each lesson has equations, every symbol defined, and a link to the matching place in the app |
+| **Learn** | A five-minute beginner tutorial (five guided steps plus a plain-words glossary), then eleven short lessons: what a neural network is, what a neuron is, weights and biases, forward propagation, activation functions, loss functions, gradient descent, backpropagation, learning rate, training versus testing, and overfitting. Each lesson has equations, every symbol defined, and a link to the matching place in the app |
 | **Tested engine** | Seeded He/Xavier initialisation, forward pass, stable binary cross-entropy, hand-written backpropagation verified against finite differences, mini-batch gradient descent, stratified train/test split, evaluation, and deterministic seeds. 198 automated tests across 12 files |
 | **Experience** | Dark theme by default with a light theme, hash routes for every page, deep links from Learn to Laboratory sections, responsive desktop/tablet/mobile layouts, keyboard-reachable controls, labelled sliders and radio groups, inline hints and tooltips for technical settings, empty, loading, and error states, About dialog, reduced-motion support |
 
@@ -144,7 +182,7 @@ Each study lists four observation notes and four reflection questions. The obser
 - `src/visualization/networkView.test.ts` (15) — activation snapshots matching the engine cache, deep architectures, point inspection, activation-strength encodings, weight-magnitude normalisation, thickness/opacity monotonicity, sign tones, zero/invalid guards.
 - `src/visualization/chartData.test.ts` (13) — nice loss-axis bounds, tiny/non-finite/large values, monotonic ticks, fixed accuracy scale, history downsampling, nearest-epoch snapping.
 
-**Browser verification (Phase 4).** The app was exercised in a real browser against the dev server: all four routes and titles; unknown-hash fallback; the About dialog (open, six items, Escape close, focus restoration); all six experiment cards and configurators (modify, restore recommended, Run in Laboratory auto-start, Load without starting, Open in Model comparison); comparison defaults, prefills for Experiments 02, 04, 05, and 06, shared counts, progress state, control locking, Cancel, completion, results table, verdicts, boundary plots and canvas repainting on a theme change, editing invalidation, reset/restore setup, dataset switch and regeneration; Learn contents (11 sections, 11 formula boxes, 68 defined symbols, 11 lab links), table-of-contents jumps, and deep links to Laboratory sections; Laboratory regression (dataset switch, architecture edit, one-epoch step, start, pause, resume, reset, chart tooltip including pointer-leave, diagram tooltip, slider hints and ARIA); dark and light themes; widths 1440, 390, and 320 px; and zero application console errors. Automated checks cover every page for duplicate ids, unlabelled controls, unnamed buttons and links, and unnamed role-img SVGs. At a 320 px desktop-mode viewport with a non-overlay scrollbar, the pre-existing `body { min-width: 320px }` rule produces a 15 px horizontal scrollbar; phone overlay scrollbars do not reduce the layout width.
+**Browser verification (Phase 4).** The app was exercised in a real browser against the dev server: all four routes and titles; unknown-hash fallback; the About dialog (open, six items, Escape close, focus restoration); all six experiment cards and configurators (modify, restore recommended, Run in Laboratory auto-start, Load without starting, Open in Model comparison); comparison defaults, prefills for Experiments 02, 04, 05, and 06, shared counts, progress state, control locking, Cancel, completion, results table, verdicts, boundary plots and canvas repainting on a theme change, editing invalidation, reset/restore setup, dataset switch and regeneration; Learn contents (beginner tutorial with five steps and seventeen glossary terms, 11 lessons, 11 formula boxes, 68 defined symbols, 11 lab links), table-of-contents jumps, and deep links to Laboratory sections; Laboratory regression (dataset switch, architecture edit, one-epoch step, start, pause, resume, reset, chart tooltip including pointer-leave, diagram tooltip, slider hints and ARIA); dark and light themes; widths 1440, 390, and 320 px; and zero application console errors. Automated checks cover every page for duplicate ids, unlabelled controls, unnamed buttons and links, and unnamed role-img SVGs. At a 320 px desktop-mode viewport with a non-overlay scrollbar, the pre-existing `body { min-width: 320px }` rule produces a 15 px horizontal scrollbar; phone overlay scrollbars do not reduce the layout width.
 
 ## Project structure
 
@@ -204,7 +242,7 @@ src/
 - **Comparison tool.** Two models share the dataset, split, and weight seed; each model may have 0–4 hidden layers of 1–16 neurons. Model comparison shows final metrics and boundaries, not per-epoch curves (use the Laboratory charts for learning curves). Results are computed in the browser; a configuration with 400 samples, 1,000 epochs, and two large networks takes several seconds and can be cancelled.
 - **Experiments.** "Run in Laboratory" replaces the Laboratory configuration and starts training from the initial weights for the current weight seed (it does not draw a new one; press Restart in the Laboratory for new initial weights). Each experiment's dataset is fixed; samples, noise, architecture, activation, learning rate, batch size, and epochs are editable.
 - **No persistence of experiments.** Edits in the Experiments configurator are kept while the page stays open; reloading restores the recommended starting values.
-- **Learn.** Eleven concise lessons with equations and links into the laboratory; there are no quizzes or progress tracking.
+- **Learn.** A beginner tutorial plus eleven concise lessons with equations and links into the laboratory; there are no quizzes or progress tracking.
 - **Fonts and privacy.** Fonts are self-hosted and the app makes no network requests at runtime. All computation happens in your browser.
 
 ## Licence and credits

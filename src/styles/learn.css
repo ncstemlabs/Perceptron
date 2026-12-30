@@ -72,6 +72,50 @@
   scroll-margin-top: 92px;
 }
 
+/* Beginner tutorial card above the numbered lessons */
+
+.learn-start {
+  border-color: color-mix(in srgb, var(--blue) 26%, var(--border));
+  background:
+    radial-gradient(
+      120% 90% at 0% 0%,
+      color-mix(in srgb, var(--blue) 9%, transparent),
+      transparent 55%
+    ),
+    var(--panel);
+}
+
+.learn-section p a {
+  color: var(--blue);
+  font-weight: 550;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  transition: color 0.16s ease;
+}
+
+.learn-section p a:hover {
+  color: var(--text);
+}
+
+.learn-glossary .learn-var {
+  grid-template-columns: minmax(112px, max-content) minmax(0, 1fr);
+}
+
+.learn-glossary dt .formula-math {
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.006em;
+}
+
+.learn-start-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 2px;
+}
+
 .learn-title {
   font-size: 23px;
   font-weight: 640;
@@ -227,11 +271,16 @@
   font-weight: 600;
 }
 
-.learn-steps strong {
+.learn-steps li > div > strong {
   display: block;
   font-size: 13.5px;
   font-weight: 600;
   letter-spacing: -0.006em;
+  color: var(--text);
+}
+
+.learn-section .learn-steps p strong {
+  font-weight: 590;
   color: var(--text);
 }
 
@@ -375,19 +424,6 @@
   color: var(--text);
 }
 
-.learn-lab-link a {
-  color: var(--blue);
-  font-weight: 550;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
-  transition: color 0.16s ease;
-}
-
-.learn-lab-link a:hover {
-  color: var(--text);
-}
-
 @media (max-width: 1060px) {
   .learn-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -444,7 +480,8 @@
     height: 36px;
   }
 
-  .learn-var {
+  .learn-var,
+  .learn-glossary .learn-var {
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
     padding: 7px 0;

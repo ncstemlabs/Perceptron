@@ -110,6 +110,9 @@ export function LaboratoryPage() {
           decision boundary, live activations, and measured metrics change as it learns. Use the
           section bar to jump straight to any step.
         </p>
+        <p className="lab-start">
+          <a href="#/learn">New here? Take the 5-minute beginner tutorial →</a>
+        </p>
       </header>
 
       <nav className="lab-nav" aria-label="Laboratory sections">
