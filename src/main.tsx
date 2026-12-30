@@ -4,9 +4,17 @@ import './styles/fonts.css';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/layout.css';
-import './styles/components.css';
-import './styles/pages.css';
+import './styles/primitives.css';
+import './styles/lab.css';
+import './styles/dataset.css';
+import './styles/network.css';
+import './styles/training.css';
+import './styles/analytics.css';
+import './styles/dialog.css';
+import './styles/experiments.css';
+import './styles/learn.css';
 import App from './App';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
 
 const container = document.getElementById('root');
 if (!container) {
@@ -15,6 +23,8 @@ if (!container) {
 
 createRoot(container).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </StrictMode>,
 );

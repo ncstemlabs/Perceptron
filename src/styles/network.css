@@ -1,0 +1,386 @@
+/* Network architecture panel: diagram, layer controls and parameter summary */
+
+.diagram-stage {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 300px;
+  padding: 20px 14px 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--plot-bg);
+}
+
+.diagram {
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.diagram-svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.net-edge {
+  stroke: var(--net-edge);
+  stroke-width: 1;
+  transition: x1 0.4s var(--ease-out), y1 0.4s var(--ease-out), x2 0.4s var(--ease-out),
+    y2 0.4s var(--ease-out);
+  animation: fadeIn 0.45s ease both;
+}
+
+.net-node {
+  animation: fadeIn 0.4s ease both;
+  transition: transform 0.42s var(--ease-out);
+}
+
+.net-node--input {
+  --node-color: var(--cyan);
+}
+
+.net-node--hidden {
+  --node-color: var(--blue);
+}
+
+.net-node--output {
+  --node-color: var(--violet);
+}
+
+.net-node-halo {
+  fill: var(--node-color);
+  opacity: 0.14;
+  transition: r 0.3s ease;
+}
+
+.net-node-dot {
+  fill: var(--node-color);
+  transition: r 0.3s ease;
+}
+
+.diagram-labels {
+  position: relative;
+  height: 36px;
+  margin-top: 8px;
+}
+
+.diagram-label {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.diagram-label-name {
+  font-size: 11px;
+  font-weight: 560;
+  letter-spacing: -0.005em;
+  color: var(--text-2);
+}
+
+.diagram-label-count {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-3);
+}
+
+.arch-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.arch-controls-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.subhead {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+}
+
+.subnote {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.layer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.layer-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 5px 6px 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--panel-soft);
+}
+
+.layer-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.layer-name {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 520;
+  letter-spacing: -0.005em;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.stepper-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+
+.stepper-btn:hover:not(:disabled) {
+  background: var(--panel-soft);
+  color: var(--text);
+}
+
+.stepper-btn:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+.stepper-value {
+  min-width: 26px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.layer-remove {
+  width: 30px;
+  height: 30px;
+}
+
+.breakdown {
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.breakdown-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.breakdown-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.breakdown-list li .mono {
+  font-size: 12px;
+  color: var(--text);
+}
+
+.param-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--panel-soft);
+}
+
+.param-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.param-label {
+  font-size: 13px;
+  font-weight: 560;
+  letter-spacing: -0.006em;
+  color: var(--text);
+}
+
+.param-formula {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-3);
+}
+
+.param-value {
+  font-family: var(--font-mono);
+  font-size: clamp(28px, 3vw, 36px);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 980px) {
+  .diagram-stage {
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .diagram-stage {
+    min-height: 0;
+    padding: 16px 8px 10px;
+  }
+
+  .layer-row {
+    gap: 8px;
+    padding-left: 8px;
+  }
+
+  .layer-name {
+    font-size: 12.5px;
+  }
+
+  .stepper-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .diagram-labels {
+    height: 34px;
+    margin-top: 6px;
+  }
+
+  .diagram-label-name {
+    font-size: 10px;
+  }
+
+  .diagram-label-count {
+    font-size: 9px;
+  }
+
+  .breakdown-list li {
+    font-size: 12px;
+  }
+
+  .param-footer {
+    padding: 14px;
+  }
+
+  .param-value {
+    font-size: 28px;
+  }
+}
+
+@media (max-width: 420px) {
+  .layer-tag {
+    width: 26px;
+    height: 26px;
+  }
+
+  .layer-name {
+    font-size: 12px;
+  }
+
+  .diagram-stage {
+    padding: 14px 6px 10px;
+  }
+
+  .diagram-label-name {
+    font-size: 9.5px;
+  }
+
+  .diagram-label-count {
+    font-size: 8.5px;
+  }
+}
+
+@media (max-width: 360px) {
+  .layer-row {
+    gap: 6px;
+  }
+
+  .layer-name {
+    font-size: 11.5px;
+  }
+
+  .stepper-btn {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+@media (max-width: 340px) {
+  .layer-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  .layer-tag {
+    display: none;
+  }
+}

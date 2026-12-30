@@ -201,9 +201,25 @@
 }
 
 @media (max-width: 1279px) {
-  .brand-sub,
+  .brand-text {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+  }
+
   .brand-divider {
     display: none;
+  }
+
+  .brand-name {
+    line-height: 1.1;
+  }
+
+  .brand-sub {
+    display: block;
+    max-width: 100%;
+    font-size: 10.5px;
+    line-height: 1.2;
   }
 }
 
@@ -212,6 +228,7 @@
     grid-template-columns: minmax(0, 1fr) auto;
     height: auto;
     row-gap: 10px;
+    column-gap: 12px;
     padding-block: 10px;
   }
 
@@ -252,7 +269,25 @@
     display: none;
   }
 
+  .brand {
+    gap: 8px;
+  }
+
   .brand-name {
     font-size: 16px;
+  }
+
+  .brand-sub {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  .header-actions {
+    gap: 6px;
+  }
+
+  .brand-sub {
+    font-size: 9.5px;
   }
 }

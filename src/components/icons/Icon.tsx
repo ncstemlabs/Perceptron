@@ -13,7 +13,6 @@ export type IconName =
   | 'minus'
   | 'trash'
   | 'refresh'
-  | 'info'
   | 'check'
   | 'clock'
   | 'activity'
@@ -65,13 +64,6 @@ const ICONS: Record<IconName, ReactNode> = {
       <path d="M20.2 3.6v4.6h-4.6" />
       <path d="M20.2 12a8.2 8.2 0 0 1-8.2 8.2 8.9 8.9 0 0 1-6.15-2.5L3.8 15.8" />
       <path d="M8.4 15.8H3.8v4.6" />
-    </>
-  ),
-  info: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 11v5.2" />
-      <path d="M12 7.9h.01" strokeWidth="2.4" />
     </>
   ),
   check: <path d="M5 12.6l4.4 4.4L19 7.4" />,

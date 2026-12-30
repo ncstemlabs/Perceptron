@@ -182,7 +182,7 @@ export function LearnPage() {
               <sub>out</sub> is the number in the next layer. The Laboratory opens with the
               architecture 2 → 8 → 8 → 1:
             </p>
-            <div className="formula formula--steps">
+            <div className="formula">
               <div className="formula-row">
                 <span className="formula-note">Input → hidden 1</span>
                 <span className="formula-math">2 × 8 + 8 = 24</span>
@@ -288,14 +288,14 @@ export function LearnPage() {
             className="panel learn-section"
             aria-labelledby="learn-generalisation-heading"
           >
-            <p className="eyebrow">06</p>
+            <p className="eyebrow">06 · Phase 2</p>
             <h2 id="learn-generalisation-heading" tabIndex={-1} className="learn-title">
               {SECTION_TITLES.generalisation}
             </h2>
             <p>
-              Accuracy on the data a network trained on is not the whole story. Perceptron
-              therefore tracks two sets of metrics: training metrics on the examples used for
-              learning, and test metrics on examples the network has never seen.
+              Once the engine is online, Perceptron will report two sets of metrics: training
+              metrics on the examples used for learning, and test metrics on examples the network
+              has never seen.
             </p>
             <p>
               When training accuracy is high but test accuracy is much lower, the network has
@@ -304,9 +304,9 @@ export function LearnPage() {
               capacity, or it has not trained long enough.
             </p>
             <p>
-              The noise control in the Laboratory is a direct way to explore this. More noise makes
-              the true boundary harder to see, which tends to widen the gap between training and
-              test performance.
+              The noise control in the Laboratory is a direct way to explore this once training is
+              available. More noise makes the true boundary harder to see, which tends to widen
+              the gap between training and test performance.
             </p>
           </section>
         </article>

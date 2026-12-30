@@ -1,0 +1,259 @@
+/* Dataset panel: selector, preview plot and controls */
+
+.dataset-picker {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.dataset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.dataset-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 12px 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: transparent;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.dataset-option:hover {
+  border-color: var(--border-strong);
+  background: var(--panel-soft);
+}
+
+.dataset-option.is-selected {
+  border-color: color-mix(in srgb, var(--blue) 78%, transparent);
+  background: var(--blue-soft);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--blue) 26%, transparent);
+}
+
+.dataset-option:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.dataset-glyph {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--plot-bg);
+}
+
+.glyph-point--0 {
+  fill: var(--cyan);
+}
+
+.glyph-point--1 {
+  fill: var(--violet);
+}
+
+.dataset-option-name {
+  font-size: 13px;
+  font-weight: 540;
+  letter-spacing: -0.008em;
+  line-height: 1.25;
+  color: var(--text-2);
+}
+
+.dataset-option.is-selected .dataset-option-name {
+  color: var(--text);
+}
+
+.dataset-note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+.dataset-note p {
+  min-width: 0;
+}
+
+.plot-card {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--plot-bg);
+}
+
+.plot-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+}
+
+.legend-dot--class0 {
+  background: var(--cyan);
+}
+
+.legend-dot--class1 {
+  background: var(--violet);
+}
+
+.plot-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.scatter {
+  width: 100%;
+  height: auto;
+}
+
+.scatter-field {
+  fill: transparent;
+  stroke: var(--plot-border);
+  stroke-width: 1;
+}
+
+.scatter-gridline {
+  stroke: var(--plot-grid);
+  stroke-width: 1;
+}
+
+.scatter-gridline--zero {
+  stroke: var(--plot-zero);
+}
+
+.scatter-points {
+  animation: fadeIn 0.35s ease both;
+}
+
+.scatter-point {
+  fill-opacity: 0.92;
+  stroke: var(--plot-bg);
+  stroke-width: 0.6;
+}
+
+.scatter-point--0 {
+  fill: var(--cyan);
+}
+
+.scatter-point--1 {
+  fill: var(--violet);
+}
+
+.scatter-ticks text {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  fill: var(--plot-tick);
+}
+
+.scatter-ticks .scatter-axis-name {
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  fill: var(--text-2);
+}
+
+.control-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+}
+
+.dataset-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+.seed-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.seed-label .mono {
+  color: var(--text-2);
+}
+
+@media (max-width: 640px) {
+  .dataset-grid {
+    gap: 8px;
+  }
+
+  .dataset-option {
+    gap: 8px;
+    min-height: 52px;
+    padding: 7px 9px;
+  }
+
+  .dataset-glyph {
+    width: 32px;
+    height: 32px;
+  }
+
+  .dataset-option-name {
+    font-size: 12.5px;
+  }
+
+  .control-grid {
+    gap: 12px 14px;
+  }
+}
+
+@media (max-width: 420px) {
+  .dataset-option {
+    gap: 7px;
+    padding: 7px 8px;
+  }
+
+  .dataset-glyph {
+    width: 28px;
+    height: 28px;
+    padding: 2px;
+    border-radius: 8px;
+  }
+}

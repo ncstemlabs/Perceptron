@@ -179,6 +179,13 @@ svg {
   }
 }
 
+@media (max-width: 420px) {
+  .chip {
+    padding: 0 8px;
+    font-size: 10.5px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

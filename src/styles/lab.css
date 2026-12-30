@@ -1,0 +1,87 @@
+/* Laboratory page: capability strip and workspace grid */
+
+.status-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 22px;
+  padding: 11px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--panel) 72%, transparent);
+}
+
+.status-strip li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.status-key {
+  color: var(--text-2);
+}
+
+.status-val {
+  color: var(--text);
+  font-weight: 550;
+}
+
+.status-val--pending {
+  color: var(--amber);
+}
+
+.lab-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+  margin-top: 24px;
+}
+
+.dataset-panel {
+  grid-column: span 5;
+}
+
+.network-panel {
+  grid-column: span 7;
+}
+
+.training-panel {
+  grid-column: span 5;
+}
+
+.analytics-panel {
+  grid-column: span 7;
+}
+
+@media (max-width: 980px) {
+  .dataset-panel,
+  .network-panel,
+  .training-panel,
+  .analytics-panel {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .lab-grid {
+    gap: 16px;
+    margin-top: 18px;
+  }
+
+  .status-strip {
+    width: 100%;
+    margin-top: 16px;
+    padding: 10px 13px;
+    gap: 8px 18px;
+  }
+
+  .status-strip li {
+    font-size: 12px;
+  }
+}
