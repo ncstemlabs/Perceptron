@@ -4,6 +4,8 @@
 
 Current release: **Phase 1 — Foundation**.
 
+Live: <https://perceptron-vercel.vercel.app>
+
 ## Status
 
 | Area | Status |
@@ -35,7 +37,9 @@ src/
   hooks/        Theme persistence and hash routing.
   components/   Layout, brand, icons, UI primitives, and lab panels/diagrams.
   pages/        Laboratory, Experiments, Learn.
-  styles/       Tokens (dark + light), base, layout, components, pages.
+  styles/       Tokens (dark + light) and per-area stylesheets: base, layout,
+                primitives, lab, dataset, network, training, analytics, dialog,
+                experiments, learn.
   assets/fonts/ Self-hosted Inter variable font (SIL OFL, see Inter-LICENSE.txt).
 ```
 
@@ -52,10 +56,11 @@ src/
 
 ## Testing
 
-`npm test` covers the engine and datasets independently of the UI (29 tests):
+`npm test` covers the engine, datasets, and lab state independently of the UI (37 tests):
 
 - parameter counting and validation (`src/engine/architecture.test.ts`)
 - determinism, sample counts, balanced labels, feature-space bounds, noise response, and dataset-specific geometry (`src/datasets/datasets.test.ts`)
+- lab state transitions for dataset, noise, seed, architecture edits, learning rate, and control availability (`src/state/labReducer.test.ts`)
 
 ## Notes and limitations
 
