@@ -217,22 +217,15 @@
 }
 
 .loss-empty {
-  position: absolute;
-  inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  padding: 20px 16px 26px;
-  text-align: center;
-  pointer-events: none;
-}
-
-.loss-empty--solo {
-  position: static;
   min-height: 188px;
   padding: 26px 16px;
+  text-align: center;
+  pointer-events: none;
 }
 
 .loss-empty-icon {
@@ -418,7 +411,7 @@
     display: none;
   }
 
-  .loss-empty--solo {
+  .loss-empty {
     min-height: 158px;
     padding: 20px 12px;
   }

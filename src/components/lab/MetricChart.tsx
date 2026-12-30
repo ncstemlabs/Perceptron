@@ -1,10 +1,18 @@
 import {
+  useEffect,
   useMemo,
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import type { MetricPoint } from '../../state/labState';
+import {
+  ACCURACY_SCALE,
+  downsampleHistory,
+  nearestSampleIndex,
+  niceScale,
+  type ChartScale,
+} from '../../visualization/chartData';
 import { Icon } from '../icons/Icon';
 
 const VIEW_W = 640;
@@ -14,55 +22,12 @@ const PLOT_LEFT = PAD.left;
 const PLOT_RIGHT = VIEW_W - PAD.right;
 const PLOT_TOP = PAD.top;
 const PLOT_BOTTOM = VIEW_H - PAD.bottom;
-const MAX_POINTS = 400;
 
 export interface ChartSeries {
   key: 'trainLoss' | 'testLoss' | 'trainAccuracy' | 'testAccuracy';
   /** Short legend and tooltip label: "Train" or "Test". */
   label: string;
   tone: 'train' | 'test';
-}
-
-interface Scale {
-  max: number;
-  ticks: number[];
-}
-
-const LOSS_EMPTY_SCALE: Scale = { max: 1, ticks: [0, 0.25, 0.5, 0.75, 1] };
-const ACCURACY_SCALE: Scale = { max: 1, ticks: [0, 0.25, 0.5, 0.75, 1] };
-
-/** Round the upper bound up to 1, 2, 2.5, or 5 times a power of ten. */
-function niceScale(maxValue: number): Scale {
-  const target = Math.max(Number.isFinite(maxValue) ? maxValue : 0, 0.05) * 1.03;
-  const rawStep = target / 4;
-  const magnitude = 10 ** Math.floor(Math.log10(rawStep));
-  const residual = rawStep / magnitude;
-  const stepFactor =
-    residual <= 1 ? 1 : residual <= 2 ? 2 : residual <= 2.5 ? 2.5 : residual <= 5 ? 5 : 10;
-  const step = stepFactor * magnitude;
-  const max = Math.ceil(target / step) * step;
-  const ticks: number[] = [];
-  for (let value = 0; value <= max + step / 2; value += step) {
-    ticks.push(Number(value.toFixed(6)));
-  }
-  return { max, ticks };
-}
-
-/** Keep charts fast by sampling at most MAX_POINTS points, always keeping the last epoch. */
-function downsample(history: MetricPoint[]): MetricPoint[] {
-  if (history.length <= MAX_POINTS) {
-    return history;
-  }
-  const stride = Math.ceil(history.length / MAX_POINTS);
-  const sampled: MetricPoint[] = [];
-  for (let index = 0; index < history.length; index += stride) {
-    sampled.push(history[index]);
-  }
-  const last = history[history.length - 1];
-  if (sampled[sampled.length - 1] !== last) {
-    sampled.push(last);
-  }
-  return sampled;
 }
 
 interface MetricChartProps {
@@ -92,11 +57,10 @@ export function MetricChart({
   formatTick,
   emptyCopy,
 }: MetricChartProps) {
-  const hasData = history.length > 0;
-  const sampled = useMemo(() => downsample(history), [history]);
-  const scale = useMemo<Scale>(() => {
+  const sampled = useMemo(() => downsampleHistory(history), [history]);
+  const scale = useMemo<ChartScale | null>(() => {
+    if (sampled.length === 0) return null;
     if (scaleKind === 'accuracy') return ACCURACY_SCALE;
-    if (sampled.length === 0) return LOSS_EMPTY_SCALE;
     let maxValue = 0;
     for (const point of sampled) {
       for (const item of series) {
@@ -106,11 +70,18 @@ export function MetricChart({
     return niceScale(maxValue);
   }, [sampled, scaleKind, series]);
 
-  const [hovered, setHovered] = useState<number | null>(null);
+  // Hover is keyed by epoch, not array index, so downsampling and history
+  // replacement can never move the tooltip to a different recorded point.
+  const [hoveredEpoch, setHoveredEpoch] = useState<number | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
 
+  // A cleared or reset run releases any hovered epoch.
+  useEffect(() => {
+    if (history.length === 0) setHoveredEpoch(null);
+  }, [history.length]);
+
   const geometry = useMemo(() => {
-    if (sampled.length === 0) return null;
+    if (sampled.length === 0 || scale === null) return null;
     const first = sampled[0].epoch;
     const last = sampled[sampled.length - 1].epoch;
     const span = last - first;
@@ -136,8 +107,8 @@ export function MetricChart({
     return { first, last, span, xFor, yFor, paths };
   }, [sampled, scale, series]);
 
-  const activeIndex = hasData && hovered !== null ? Math.min(hovered, sampled.length - 1) : null;
-  const hoveredPoint = activeIndex !== null ? sampled[activeIndex] : null;
+  const hoveredPoint =
+    hoveredEpoch === null ? null : (sampled.find((point) => point.epoch === hoveredEpoch) ?? null);
   const lastPoint = sampled.length > 0 ? sampled[sampled.length - 1] : null;
 
   const xTicks = useMemo(() => {
@@ -154,20 +125,13 @@ export function MetricChart({
     const rect = svg.getBoundingClientRect();
     if (rect.width === 0) return;
     const vx = ((clientX - rect.left) / rect.width) * VIEW_W;
-    let index = 0;
+    let epoch = geometry.first;
     if (geometry.span > 0) {
       const clamped = Math.min(PLOT_RIGHT, Math.max(PLOT_LEFT, vx));
-      const epoch = geometry.first + ((clamped - PLOT_LEFT) / (PLOT_RIGHT - PLOT_LEFT)) * geometry.span;
-      let best = Number.POSITIVE_INFINITY;
-      for (let i = 0; i < sampled.length; i += 1) {
-        const distance = Math.abs(sampled[i].epoch - epoch);
-        if (distance < best) {
-          best = distance;
-          index = i;
-        }
-      }
+      epoch = geometry.first + ((clamped - PLOT_LEFT) / (PLOT_RIGHT - PLOT_LEFT)) * geometry.span;
     }
-    setHovered(index);
+    const index = nearestSampleIndex(sampled, epoch);
+    if (index >= 0) setHoveredEpoch(sampled[index].epoch);
   };
 
   const handlePointerMove = (event: ReactPointerEvent<SVGSVGElement>) => {
@@ -181,7 +145,7 @@ export function MetricChart({
 
   const handlePointerLeave = (event: ReactPointerEvent<SVGSVGElement>) => {
     // Touch taps keep their tooltip; a mouse leaving the chart clears it.
-    if (event.pointerType !== 'touch') setHovered(null);
+    if (event.pointerType !== 'touch') setHoveredEpoch(null);
   };
 
   const yAxisName = scaleKind === 'loss' ? 'Loss' : 'Accuracy';
@@ -212,7 +176,7 @@ export function MetricChart({
       </div>
 
       <div className="loss-chart">
-        {hasData && geometry ? (
+        {scale && geometry ? (
           <>
             <svg
               ref={svgRef}
@@ -223,7 +187,7 @@ export function MetricChart({
               onPointerMove={handlePointerMove}
               onPointerDown={handlePointerDown}
               onPointerLeave={handlePointerLeave}
-              onPointerCancel={() => setHovered(null)}
+              onPointerCancel={() => setHoveredEpoch(null)}
             >
               <g aria-hidden="true">
                 {scale.ticks.map((tick, index) => {
@@ -329,7 +293,7 @@ export function MetricChart({
             )}
           </>
         ) : (
-          <div className="loss-empty loss-empty--solo">
+          <div className="loss-empty">
             <span className="loss-empty-icon" aria-hidden="true">
               <Icon name="activity" size={18} />
             </span>

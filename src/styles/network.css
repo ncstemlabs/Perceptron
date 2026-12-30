@@ -567,6 +567,23 @@
   }
 }
 
+/* On narrow phones six labels can be wider than their columns (4 x 16 network),
+   so alternate layers drop onto a second row instead of overlapping. */
+@media (max-width: 420px) {
+  .diagram-labels {
+    height: 48px;
+  }
+
+  .diagram-label {
+    gap: 0;
+    line-height: 1.25;
+  }
+
+  .diagram-label:nth-child(even) {
+    top: 24px;
+  }
+}
+
 @media (max-width: 360px) {
   .layer-row {
     gap: 6px;

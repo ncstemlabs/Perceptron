@@ -79,7 +79,6 @@ interface TipPosition {
 interface CursorRegion {
   x: number;
   y: number;
-  probability: number;
 }
 
 /** Keep a tooltip fully inside the plot stage (px relative to the stage). */
@@ -281,8 +280,7 @@ export function DecisionMap({ datasetName, animationKey }: DecisionMapProps) {
     if (info.inside) {
       const x = Math.max(-1, Math.min(1, info.x));
       const y = Math.max(-1, Math.min(1, info.y));
-      const probability = predictProbability(model, [x, y]);
-      setRegion({ x, y, probability: Number.isFinite(probability) ? probability : 0.5 });
+      setRegion({ x, y });
       setTip(clampedTip(toX(x) * info.scale, toY(y) * info.scale, info.rect.width, info.rect.height));
     } else {
       if (region !== null) setRegion(null);
@@ -331,6 +329,14 @@ export function DecisionMap({ datasetName, animationKey }: DecisionMapProps) {
   const pointInspection =
     tipPoint && probe && tipPoint.key === probe.key ? probeInspection : null;
   const showRegion = !tipPoint && region !== null;
+  // Read the region from the live model on every render, so the tooltip keeps
+  // tracking the weights while training runs under a stationary pointer.
+  const regionProbability = region
+    ? (() => {
+        const probability = predictProbability(model, [region.x, region.y]);
+        return Number.isFinite(probability) ? probability : 0.5;
+      })()
+    : null;
 
   return (
     <div className="plot-card decision-card">
@@ -486,10 +492,10 @@ export function DecisionMap({ datasetName, animationKey }: DecisionMapProps) {
                   {pointInspection.correct ? 'Correct prediction' : 'Incorrect prediction'}
                 </p>
               </>
-            ) : showRegion && region ? (
+            ) : showRegion && region && regionProbability !== null ? (
               <>
                 <p className="plot-tip-title">
-                  Predicted region: Class {classFromProbability(region.probability)}
+                  Predicted region: Class {classFromProbability(regionProbability)}
                 </p>
                 <dl className="plot-tip-rows">
                   <div>
@@ -500,7 +506,7 @@ export function DecisionMap({ datasetName, animationKey }: DecisionMapProps) {
                   </div>
                   <div>
                     <dt>P(class 1)</dt>
-                    <dd className="mono">{region.probability.toFixed(3)}</dd>
+                    <dd className="mono">{regionProbability.toFixed(3)}</dd>
                   </div>
                 </dl>
                 <p className="plot-tip-note">From the current model</p>
