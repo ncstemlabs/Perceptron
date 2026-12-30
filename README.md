@@ -4,7 +4,7 @@
 
 Current release: **Phase 1 — Foundation**.
 
-Live: <https://perceptron-vercel.vercel.app>
+Live: <https://perceptron-sim.vercel.app>
 
 ## Status
 
