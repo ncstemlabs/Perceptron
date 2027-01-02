@@ -144,7 +144,7 @@ export function AboutDialog({ open, onClose }: AboutDialogProps) {
               <div>
                 <strong>Learn — available</strong>
                 <span>
-                  A five-minute beginner tutorial walks you through the Laboratory, Model
+                  A two-minute beginner tutorial walks you through the Laboratory, Model
                   comparison, and the words you will hear. Then eleven short lessons explain
                   neurons, weights and biases, forward propagation,
                   activation and loss functions, gradient descent, backpropagation, the learning

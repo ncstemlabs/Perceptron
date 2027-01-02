@@ -111,7 +111,7 @@ export function LaboratoryPage() {
           section bar to jump straight to any step.
         </p>
         <p className="lab-start">
-          <a href="#/learn">New here? Take the 5-minute beginner tutorial →</a>
+          <a href="#/learn">New here? Take the 2-minute beginner tutorial →</a>
         </p>
       </header>
 

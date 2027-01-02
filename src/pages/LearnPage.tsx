@@ -35,80 +35,46 @@ const SECTION_TITLES: Record<SectionId, string> = {
 const GLOSSARY: ReadonlyArray<{ term: string; meaning: string }> = [
   {
     term: 'Model (or network)',
-    meaning: 'the thing that makes the guesses. Here it is a small web of numbers.',
+    meaning: 'the thing that makes the guesses. Here: a small web of numbers.',
   },
   {
     term: 'Neuron',
     meaning:
-      'one small unit inside the network. It multiplies each input by a weight, adds them up with a bias, and passes the result through an activation function.',
-  },
-  {
-    term: 'Class',
-    meaning: 'one of the two kinds of dot. Class 1 is violet and class 0 is cyan.',
+      'one unit inside the model. It multiplies inputs by weights, adds them with a bias, and passes the result on.',
   },
   {
     term: 'Weight',
-    meaning: 'how strongly one neuron listens to another. A big weight means a big influence.',
+    meaning: 'how strongly one neuron listens to another.',
   },
   {
     term: 'Bias',
-    meaning: 'a starting level added inside a neuron, so it can react even when its inputs are zero.',
+    meaning: 'a starting level inside a neuron, so it can react even when its inputs are zero.',
   },
   {
     term: 'Hidden layer',
     meaning:
-      'neurons between the input and the output. Hidden layers let the decision boundary bend instead of staying a straight line.',
-  },
-  {
-    term: 'Activation function',
-    meaning:
-      'the rule a neuron uses to decide what to pass on. ReLU blocks negative values and passes positive ones; Tanh and Sigmoid squash values into a small range.',
-  },
-  {
-    term: 'Batch size',
-    meaning:
-      'how many training dots the model looks at before each correction. Small batches correct often but noisily; large batches correct less often and more smoothly.',
-  },
-  {
-    term: 'Samples',
-    meaning: 'the number of dots in the square. More dots give the model more examples to learn from.',
-  },
-  {
-    term: 'Noise',
-    meaning:
-      'how far the dots stray from the clean pattern. More noise makes the true boundary harder to find.',
-  },
-  {
-    term: 'Forward pass',
-    meaning: 'dots go in, a probability comes out.',
-  },
-  {
-    term: 'Loss',
-    meaning: 'one number that says how wrong the current guesses are. Lower is better.',
+      'neurons between the input and the output. They let the boundary bend instead of staying a straight line.',
   },
   {
     term: 'Epoch',
-    meaning:
-      'one complete pass through the training points. “Train for 200 epochs” means 200 such passes.',
+    meaning: 'one full pass through the training points.',
+  },
+  {
+    term: 'Loss',
+    meaning: 'one number that says how wrong the guesses are. Lower is better.',
+  },
+  {
+    term: 'Accuracy',
+    meaning: 'the share of points the model gets right.',
   },
   {
     term: 'Learning rate',
-    meaning:
-      'the size of each correction. Too small and learning is slow; too big and the model overshoots.',
-  },
-  {
-    term: 'Training / test set',
-    meaning:
-      'practice questions and unseen exam questions. Only the training set changes the weights; the test set shows whether the model generalises.',
+    meaning: 'the size of each correction. Too small is slow; too big overshoots.',
   },
   {
     term: 'Overfitting',
     meaning:
-      'memorising the training dots, noise and all, instead of the pattern. Training scores look great while test scores lag behind.',
-  },
-  {
-    term: 'Decision boundary',
-    meaning: 'the line where the model is equally unsure between the two classes.',
+      'memorising the training points instead of the pattern. Training scores look great while test scores lag.',
   },
 ];
 
@@ -205,11 +171,10 @@ export function LearnPage() {
         <p className="eyebrow">Learn</p>
         <h1 className="page-title">The ideas behind the Laboratory.</h1>
         <p className="page-lead">
-          New to neural networks? Start with the five-minute tour below: no maths or code
-          needed. After that, eleven short lessons explain how a network in this laboratory is
-          built, trained, and evaluated. Every formula matches the engine that runs your
-          models, every symbol is explained, and each lesson points to where the idea appears
-          in the app.
+          New to neural networks? Start with the two-minute tour below: five steps, no maths or
+          code. After that, eleven short lessons explain how the models here are built, trained,
+          and evaluated. Every formula matches the engine, every symbol is explained, and each
+          lesson points to where the idea appears in the app.
         </p>
       </header>
 
@@ -240,23 +205,16 @@ export function LearnPage() {
             className="panel learn-section learn-start"
             aria-labelledby="learn-start-heading"
           >
-            <p className="eyebrow">Start here · 5-minute tour</p>
+            <p className="eyebrow">Start here · 2-minute tour</p>
             <h2 id="learn-start-heading" tabIndex={-1} className="learn-title">
-              New here? Learn what this is by doing it.
+              New here? Learn it in five steps.
             </h2>
             <p>
-              Perceptron is a hands-on playground for one idea: a computer can learn from
-              examples. You need no maths and no code to begin. In five minutes you will train
-              a tiny model and watch it change its mind.
-            </p>
-            <p>
-              <strong>The job.</strong> The square in the Laboratory holds dots of two colours:
-              violet and cyan. The model is a small web of numbers called a{' '}
-              <strong>neural network</strong>. Its job is to guess the colour that belongs at
-              every spot on the square. At first it guesses at random, because its numbers
-              start random. <strong>Training</strong> shows it labelled dots, measures how wrong
-              its guesses are, and nudges the numbers until the guesses improve. The line it
-              learns to draw between the colours is the <strong>decision boundary</strong>.
+              Perceptron lets you train a tiny <strong>neural network</strong> — a web of
+              numbers that learns from examples — and watch it draw a line between two colours
+              of dots. <strong>Training</strong> nudges its numbers until its guesses improve;
+              the line it learns is the <strong>decision boundary</strong>. No maths or code is
+              needed.
             </p>
             <ol className="learn-steps">
               <li>
@@ -265,28 +223,21 @@ export function LearnPage() {
                   <strong>Look at the square.</strong>
                   <p>
                     <a href="#/laboratory">Open the Laboratory.</a> Filled dots are{' '}
-                    <strong>training points</strong>: examples the model learns from. Hollow
-                    rings are <strong>test points</strong>, kept aside like exam questions the
-                    model has never seen. The shading shows what the model currently guesses at
-                    each spot, and the line where it is exactly 50% sure is the decision
-                    boundary. Before training, the guesses are random.
+                    <strong>training points</strong> the model learns from; hollow rings are{' '}
+                    <strong>test points</strong> kept aside for scoring. The shading is its
+                    current guess, and the line where it is 50% sure is the boundary.
                   </p>
                 </div>
               </li>
               <li>
                 <span className="step-num" aria-hidden="true">2</span>
                 <div>
-                  <strong>Press Start.</strong>
+                  <strong>Press Start training.</strong>
                   <p>
-                    The Training panel is step 03 on the page. Press{' '}
-                    <strong>Start training</strong> and let the default run finish: 200{' '}
-                    <strong>epochs</strong>, which means 200 full passes through the training
-                    points. Watch the shading and the boundary move. In{' '}
-                    <strong>Analytics</strong>, the loss curves show how wrong the model is
-                    (lower is better) and the accuracy curves show the share of correct answers.
-                    When the run stops, read the two accuracy tiles: training and test. With the
-                    default dataset, both should reach 100%. Good scores on both mean the model
-                    learned the pattern, not only the examples.
+                    It is in the Training panel, step 03 on the page. Let the default 200{' '}
+                    <strong>epochs</strong> (full passes over the training points) finish. In{' '}
+                    <strong>Analytics</strong>, loss should fall and both accuracy tiles —
+                    training and test — should reach 100% on the default data.
                   </p>
                 </div>
               </li>
@@ -295,28 +246,23 @@ export function LearnPage() {
                 <div>
                   <strong>Poke at it.</strong>
                   <p>
-                    Hover or tap any dot to inspect it: its coordinates, its true colour, and
-                    what the model predicted. In the network diagram, hover a neuron or a
-                    connection to see the real numbers behind a guess. Then press{' '}
-                    <strong>Reset</strong>: the model returns to its exact starting numbers,
-                    and <strong>Start training</strong> trains it again. Press{' '}
-                    <strong>Restart</strong> instead to begin from new random numbers.
+                    Hover or tap a dot, neuron, or connection to read its real numbers. Press{' '}
+                    <strong>Reset</strong> to return to the starting numbers; press{' '}
+                    <strong>Restart</strong> for new random ones.
                   </p>
                 </div>
               </li>
               <li>
                 <span className="step-num" aria-hidden="true">4</span>
                 <div>
-                  <strong>Watch one model fail where another succeeds.</strong>
+                  <strong>Watch one model fail and another succeed.</strong>
                   <p>
-                    Open <a href="#/experiments">Experiments</a>, choose{' '}
-                    <strong>Experiment 02 — The XOR Problem</strong>, and press{' '}
-                    <strong>Open in Model comparison</strong>. On the Model comparison page,
-                    press <strong>Compare models</strong>. Model A has no hidden layer, so it
-                    can only draw a straight line through the square. Model B has two hidden
-                    layers. Both train on the same dots and are tested on the same unseen dots.
-                    Read the verdict: the straight line fails, and the deeper model scores far
-                    higher. This is why neural networks have hidden layers.
+                    Open <a href="#/experiments">Experiments</a> →{' '}
+                    <strong>Experiment 02 — The XOR Problem</strong> →{' '}
+                    <strong>Open in Model comparison</strong>, then press{' '}
+                    <strong>Compare models</strong>. Model A has no hidden layer and can only
+                    draw a straight line; Model B has hidden layers and scores far higher on the
+                    same unseen dots.
                   </p>
                 </div>
               </li>
@@ -325,12 +271,11 @@ export function LearnPage() {
                 <div>
                   <strong>Change one thing.</strong>
                   <p>
-                    Return to the <a href="#/laboratory">Laboratory</a>, pick a different
-                    dataset (XOR, Circles, or Spiral), add a hidden layer, or drag the learning
-                    rate. Press <strong>Reset</strong>, then <strong>Start training</strong>, so
-                    the comparison is fair. Change one control at a time and watch what happens to
-                    the boundary, the loss, and the gap between training and test accuracy. That
-                    habit is the whole method of this lab.
+                    Back in the <a href="#/laboratory">Laboratory</a>, pick a different
+                    dataset, add a hidden layer, or drag the learning rate. Press{' '}
+                    <strong>Reset</strong>, then <strong>Start training</strong>. Change one
+                    control at a time, and watch the boundary and the gap between training and
+                    test accuracy.
                   </p>
                 </div>
               </li>
@@ -349,10 +294,7 @@ export function LearnPage() {
               </dl>
             </div>
             <p>
-              Everything here is calculated live in your browser from real data: there are no
-              recorded demos and no prewritten results. When a word stops making sense, the
-              eleven short lessons below explain it with equations, define every symbol, and
-              link back to where it happens in the app.
+              Everything is calculated live in your browser. The lessons below go deeper.
             </p>
             <div className="learn-start-actions">
               <a className="btn btn--primary" href="#/laboratory">
